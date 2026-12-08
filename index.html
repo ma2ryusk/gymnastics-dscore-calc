@@ -1,0 +1,2987 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Gym D-Score Calc | 2025FIG・2026高校男子対応</title>
+  <style>
+    :root {
+      --navy: #0f2342;
+      --navy-light: #1a3663;
+      --orange: #ea580c;
+      --orange-light: #fff7ed;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --green: #16a34a;
+      --red: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 48px;
+      overflow-x: hidden;
+    }
+
+    header {
+      background-color: var(--navy);
+      color: #fff;
+      padding: 10px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+
+    .title-area {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header-top h1 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+    }
+
+    .club-credit {
+      font-size: 0.62rem;
+      color: rgba(255, 255, 255, 0.72);
+      margin-top: 1px;
+    }
+
+    .rule-switch {
+      display: flex;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 6px;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    .rule-btn {
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .rule-btn.active {
+      background: var(--orange);
+      color: #fff;
+    }
+
+    .score-board {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr 1fr 1fr;
+      gap: 5px;
+      background: var(--navy-light);
+      padding: 7px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .score-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .score-box.total {
+      background: var(--orange);
+      border-radius: 6px;
+      padding: 3px 2px;
+    }
+
+    .score-label {
+      font-size: 0.6rem;
+      opacity: 0.88;
+      font-weight: 700;
+    }
+
+    .score-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .score-box.total .score-val {
+      font-size: 1.38rem;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 11px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.07);
+      border: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .apparatus-tabs {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+    }
+
+    .app-tab {
+      padding: 6px 1px 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .app-tab.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    .eg-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .eg-item {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 3px;
+      text-align: center;
+      font-size: 0.7rem;
+      background: #f8fafc;
+      color: var(--muted);
+      line-height: 1.25;
+    }
+
+    .eg-item.full {
+      border-color: var(--green);
+      background: #f0fdf4;
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .eg-item.partial {
+      border-color: var(--orange);
+      background: var(--orange-light);
+      color: var(--orange);
+      font-weight: 700;
+    }
+
+    .options-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.78rem;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+      color: var(--navy);
+      cursor: pointer;
+    }
+
+    .controls-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      background: #fff;
+    }
+
+    .skill-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 270px;
+      overflow-y: auto;
+    }
+
+    .skill-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .skill-btn:active {
+      background: var(--orange-light);
+      border-color: var(--orange);
+    }
+
+    .skill-meta {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .diff-badge {
+      display: inline-block;
+      min-width: 22px;
+      height: 22px;
+      line-height: 22px;
+      text-align: center;
+      border-radius: 4px;
+      background: var(--navy);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.75rem;
+      padding: 0 3px;
+      flex-shrink: 0;
+    }
+
+    .diff-badge.upgraded {
+      background: var(--orange);
+    }
+
+    .eg-badge {
+      font-size: 0.65rem;
+      background: #e2e8f0;
+      color: var(--navy);
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .jr-mark {
+      color: #dc2626;
+      font-weight: 700;
+      margin-right: 2px;
+      cursor: help;
+    }
+
+    .jr-legend {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin: 6px 2px 0;
+    }
+
+    .hs-badge {
+      font-size: 0.62rem;
+      background: #fef3c7;
+      color: #b45309;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-weight: 700;
+      border: 1px solid #fde68a;
+    }
+
+    .skill-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .add-icon {
+      color: var(--orange);
+      font-weight: 800;
+      font-size: 1.1rem;
+      padding-left: 6px;
+    }
+
+    .routine-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .routine-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.82rem;
+    }
+
+    .routine-item.counted {
+      border-left: 4px solid var(--navy);
+    }
+
+    .routine-item.excluded {
+      opacity: 0.55;
+      background: #f8fafc;
+    }
+
+    .routine-item.invalid {
+      border-left: 4px solid var(--red);
+      background: #fef2f2;
+      opacity: 0.8;
+    }
+
+    .status-tag {
+      font-size: 0.63rem;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-weight: 700;
+      margin-left: 3px;
+    }
+
+    .tag-counted { background: #dbeafe; color: var(--navy); }
+    .tag-invalid { background: #fee2e2; color: var(--red); }
+    .tag-out { background: #e2e8f0; color: var(--muted); }
+    .tag-bonus { background: #ffedd5; color: var(--orange); }
+
+    .conn-toggle {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin: -2px 0;
+      z-index: 2;
+    }
+
+    .conn-btn {
+      font-size: 0.68rem;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .conn-btn.active {
+      background: var(--orange);
+      color: #fff;
+      border-color: var(--orange);
+    }
+
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .move-btn, .del-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 3px 5px;
+      cursor: pointer;
+    }
+
+    .alert-box {
+      font-size: 0.76rem;
+      color: var(--red);
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      padding: 8px 10px;
+      border-radius: 6px;
+      display: none;
+      line-height: 1.45;
+    }
+
+    .info-box {
+      font-size: 0.74rem;
+      color: var(--navy);
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 7px 10px;
+      border-radius: 6px;
+      display: none;
+      line-height: 1.4;
+    }
+
+    .btn-clear {
+      font-size: 0.72rem;
+      background: #e2e8f0;
+      border: none;
+      padding: 4px 9px;
+      border-radius: 4px;
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .tab-d {
+      font-size: 0.62rem;
+      font-weight: 700;
+      opacity: 0.7;
+    }
+
+    .summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card);
+      border-radius: 10px;
+      padding: 8px 10px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .summary-bar .sum {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .summary-bar .sum b {
+      font-size: 1.15rem;
+      color: var(--orange);
+      margin-left: 4px;
+    }
+
+    .btn-primary {
+      border: none;
+      background: var(--navy);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-primary.accent { background: var(--orange); }
+
+    .btn-sub {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 0.76rem;
+      padding: 7px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-sub.danger { color: var(--red); }
+
+    .seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .seg button {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 0.76rem;
+      padding: 7px 4px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .seg button.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    .vt-slot {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+
+    .vt-slot-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .vt-row {
+      display: grid;
+      grid-template-columns: 1fr 84px 84px;
+      gap: 6px;
+    }
+
+    .vt-row input[type="number"] {
+      width: 100%;
+      padding: 7px 6px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+
+    .vt-res {
+      font-size: 0.74rem;
+      color: var(--orange);
+      font-weight: 700;
+      margin-top: 5px;
+      min-height: 1em;
+    }
+
+    .note {
+      font-size: 0.7rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .field-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 2px;
+      display: block;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    details.card > summary {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      list-style: none;
+    }
+
+    details.card > summary::before { content: "▸ "; }
+    details.card[open] > summary::before { content: "▾ "; }
+    details.card[open] > summary { margin-bottom: 8px; }
+
+    #profile-msg {
+      font-size: 0.72rem;
+      color: var(--green);
+      font-weight: 700;
+      min-height: 1em;
+      margin-top: 4px;
+    }
+
+    /* ===== 6種目一覧シート ===== */
+    #sheet-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: rgba(15, 35, 66, 0.85);
+      flex-direction: column;
+    }
+
+    #sheet-overlay.open { display: flex; }
+    body.sheet-open { overflow: hidden; }
+
+    .sheet-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--navy);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .sheet-toolbar .btn-row { margin: 0; }
+
+    #sheet-scroll {
+      flex: 1;
+      overflow: auto;
+      padding: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    #sheet {
+      width: 194mm;
+      height: 279mm;
+      background: #fff;
+      color: #111;
+      padding: 0;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 2.5mm;
+      overflow: hidden;
+      font-size: 7.4pt;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    #sheet * { line-height: 1.25; }
+
+    .sh-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: stretch;
+      gap: 3mm;
+      border-bottom: 0.6mm solid var(--navy);
+      padding: 2.5mm 3mm 2mm;
+    }
+
+    .sh-title h2 {
+      font-size: 13pt;
+      color: var(--navy);
+      font-weight: 800;
+      margin-bottom: 1mm;
+    }
+
+    .sh-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1mm 4mm;
+      font-size: 8pt;
+    }
+
+    .sh-meta b { font-size: 9pt; }
+
+    .sh-total {
+      background: var(--orange);
+      color: #fff;
+      border-radius: 1.5mm;
+      padding: 1.5mm 4mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 32mm;
+      font-weight: 700;
+      font-size: 7.5pt;
+    }
+
+    .sh-total b { font-size: 18pt; line-height: 1.1; }
+    .sh-total small { font-size: 7pt; }
+
+    .sh-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      gap: 2.5mm;
+      padding: 0 3mm;
+    }
+
+    .ap {
+      border: 0.3mm solid #94a3b8;
+      border-radius: 1.5mm;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .ap-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--navy);
+      color: #fff;
+      padding: 1mm 2mm;
+    }
+
+    .ap-name { font-size: 10pt; font-weight: 800; }
+    .ap-name small { font-size: 7pt; font-weight: 600; opacity: 0.8; margin-left: 2mm; }
+    .ap-d { font-size: 8pt; font-weight: 700; }
+    .ap-d b {
+      font-size: 13pt;
+      background: var(--orange);
+      padding: 0 2mm;
+      border-radius: 1mm;
+      margin-left: 1mm;
+    }
+
+    .ap.empty .ap-head { background: #64748b; }
+    .ap.empty .ap-d b { background: transparent; }
+
+    .ap-break {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5mm 2.5mm;
+      padding: 0.8mm 2mm;
+      background: #f1f5f9;
+      font-size: 7pt;
+      font-weight: 700;
+      color: var(--navy);
+      border-bottom: 0.2mm solid #cbd5e1;
+    }
+
+    .ap-break .nd { color: var(--red); }
+    .ap-break .eg span { margin-left: 1mm; }
+    .ap-break .eg .ng { color: #94a3b8; }
+    .ap-break .eg .ok { color: var(--green); }
+
+    .ap-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 7pt;
+    }
+
+    .ap-table th {
+      font-size: 0.9em;
+      color: #475569;
+      font-weight: 700;
+      text-align: left;
+      padding: 0.4mm 0.8mm;
+      border-bottom: 0.2mm solid #cbd5e1;
+    }
+
+    .ap-table td {
+      padding: 0.35mm 0.8mm;
+      border-bottom: 0.1mm solid #e2e8f0;
+      vertical-align: top;
+    }
+
+    .ap-table .c-no { width: 4mm; text-align: right; color: #64748b; }
+    .ap-table .c-code { width: 10mm; white-space: nowrap; font-size: 0.92em; }
+    .ap-table .c-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .ap-table .c-name em { font-style: normal; color: var(--red); font-size: 0.9em; }
+    .ap-table .c-diff { width: 5mm; text-align: center; font-weight: 800; }
+    .ap-table .c-diff.up { color: var(--orange); }
+    .ap-table .c-st { width: 13mm; white-space: nowrap; font-size: 0.92em; font-weight: 700; }
+    .ap-table tr.cnt .c-st { color: var(--navy); }
+    .ap-table tr.out { color: #94a3b8; }
+    .ap-table tr.inv { color: var(--red); text-decoration: line-through; text-decoration-thickness: 0.1mm; }
+    .ap-table tr.inv .c-st, .ap-table tr.inv em { text-decoration: none; }
+    .ap-table .conn { color: var(--orange); margin-left: 0.8mm; }
+    .ap-table .none { text-align: center; color: #94a3b8; padding: 3mm 0; }
+
+    .sh-foot {
+      display: flex;
+      justify-content: space-between;
+      gap: 3mm;
+      font-size: 6.3pt;
+      color: #64748b;
+      padding: 0 3mm 2mm;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 8mm;
+    }
+
+    @media print {
+      html, body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+      body > *:not(#sheet-overlay) { display: none !important; }
+      #sheet-overlay {
+        display: block !important;
+        position: static !important;
+        background: none !important;
+      }
+      .sheet-toolbar { display: none !important; }
+      #sheet-scroll { padding: 0 !important; overflow: visible !important; display: block !important; }
+      #sheet { zoom: 1 !important; box-shadow: none !important; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="title-area">
+      <h1>Gym D-Score Calc</h1>
+      <span class="club-credit">鯖江高校体操部作成</span>
+    </div>
+    <div class="rule-switch">
+      <button class="rule-btn active" id="btn-fig" onclick="setRuleMode('FIG')">FIG 2025</button>
+      <button class="rule-btn" id="btn-hs" onclick="setRuleMode('HS2026')">高校男子 2026</button>
+    </div>
+  </div>
+  <div class="score-board">
+    <div class="score-box total">
+      <span class="score-label">D SCORE</span>
+      <span class="score-val" id="val-total">0.0</span>
+    </div>
+    <div class="score-box">
+      <span class="score-label">難度(DV)</span>
+      <span class="score-val" id="val-dv">0.0</span>
+    </div>
+    <div class="score-box">
+      <span class="score-label">要求(CR)</span>
+      <span class="score-val" id="val-cr">0.0</span>
+    </div>
+    <div class="score-box">
+      <span class="score-label">組合せ(CV)</span>
+      <span class="score-val" id="val-cv">0.0</span>
+    </div>
+    <div class="score-box">
+      <span class="score-label" id="label-bonus">着地止め</span>
+      <span class="score-val" id="val-bonus">0.0</span>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- 種目選択 -->
+  <div class="apparatus-tabs">
+    <button class="app-tab" data-app="FX" onclick="selectApparatus('FX')"><span>ゆか</span><span class="tab-d">—</span></button>
+    <button class="app-tab" data-app="PH" onclick="selectApparatus('PH')"><span>あん馬</span><span class="tab-d">—</span></button>
+    <button class="app-tab" data-app="SR" onclick="selectApparatus('SR')"><span>つり輪</span><span class="tab-d">—</span></button>
+    <button class="app-tab" data-app="VT" onclick="selectApparatus('VT')"><span>跳馬</span><span class="tab-d">—</span></button>
+    <button class="app-tab" data-app="PB" onclick="selectApparatus('PB')"><span>平行棒</span><span class="tab-d">—</span></button>
+    <button class="app-tab" data-app="HB" onclick="selectApparatus('HB')"><span>鉄棒</span><span class="tab-d">—</span></button>
+  </div>
+
+  <!-- 6種目合計・一覧 -->
+  <div class="summary-bar">
+    <span class="sum">6種目 D合計<b id="sum-total">0.0</b></span>
+    <button class="btn-primary accent" onclick="openSheet()">📄 6種目一覧・A4印刷</button>
+  </div>
+
+  <!-- 要求グループ充足状況 -->
+  <div class="card" id="card-eg">
+    <div class="card-title">
+      <span>要求グループ (CR) ・採用状況</span>
+      <span id="count-info" style="font-size:0.74rem;color:var(--muted);">採用: 0 / 8技 (各EG上限4)</span>
+    </div>
+    <div class="eg-grid">
+      <div class="eg-item" id="eg-box-1">EG I<br>0.0</div>
+      <div class="eg-item" id="eg-box-2">EG II<br>0.0</div>
+      <div class="eg-item" id="eg-box-3">EG III<br>0.0</div>
+      <div class="eg-item" id="eg-box-4">EG IV<br>0.0</div>
+    </div>
+    <div class="options-bar">
+      <label class="checkbox-label" id="stick-wrapper">
+        <input type="checkbox" id="stick-bonus" onchange="setStick(this.checked)" />
+        <span>終末技(C以上) 着地止め (+0.1)</span>
+      </label>
+      <span id="nd-info" style="font-weight:700;color:var(--red);"></span>
+    </div>
+  </div>
+
+  <!-- 警告・ルール注記表示 -->
+  <div class="alert-box" id="alert-box"></div>
+  <div class="info-box" id="info-box"></div>
+
+  <!-- 跳馬 -->
+  <div class="card" id="card-vault" style="display:none;">
+    <div class="card-title"><span>跳馬 Dスコア（価値点）</span></div>
+    <div class="seg">
+      <button id="vt-mode-single" onclick="setVtMode('single')">1本（個人総合・団体）</button>
+      <button id="vt-mode-final" onclick="setVtMode('final')">2本平均（種目別決勝）</button>
+    </div>
+    <div class="vt-slot" id="vt-slot-0">
+      <div class="vt-slot-title" id="vt-label-0">跳越技</div>
+      <select id="vt-sel-0" onchange="selectVault(0, this.value)"></select>
+      <div class="vt-row" id="vt-manual-0" style="display:none;margin-top:6px;">
+        <div><span class="field-label">技名</span><input type="text" id="vt-name-0" placeholder="技名" oninput="updateVault(0,'name',this.value)" /></div>
+        <div><span class="field-label">グループ</span>
+          <select id="vt-group-0" onchange="updateVault(0,'group',this.value)"><option value="">—</option><option value="I">I</option><option value="II">II</option><option value="III">III</option><option value="IV">IV</option><option value="V">V</option></select></div>
+        <div><span class="field-label">価値点</span><input type="number" id="vt-d-0" inputmode="decimal" step="0.1" min="0" max="9.9" placeholder="5.2" oninput="updateVault(0,'d',this.value)" /></div>
+      </div>
+      <div class="vt-res" id="vt-res-0"></div>
+    </div>
+    <div class="vt-slot" id="vt-slot-1" style="display:none;">
+      <div class="vt-slot-title">2本目（1本目と異なるグループ）</div>
+      <select id="vt-sel-1" onchange="selectVault(1, this.value)"></select>
+      <div class="vt-row" id="vt-manual-1" style="display:none;margin-top:6px;">
+        <div><span class="field-label">技名</span><input type="text" id="vt-name-1" placeholder="技名" oninput="updateVault(1,'name',this.value)" /></div>
+        <div><span class="field-label">グループ</span>
+          <select id="vt-group-1" onchange="updateVault(1,'group',this.value)"><option value="">—</option><option value="I">I</option><option value="II">II</option><option value="III">III</option><option value="IV">IV</option><option value="V">V</option></select></div>
+        <div><span class="field-label">価値点</span><input type="number" id="vt-d-1" inputmode="decimal" step="0.1" min="0" max="9.9" placeholder="5.6" oninput="updateVault(1,'d',this.value)" /></div>
+      </div>
+      <div class="vt-res" id="vt-res-1"></div>
+    </div>
+    <p class="note">跳越技は2025-2028 FIG跳馬価値点一覧表（採点規則 p.97）から選択できます。一覧にない技は「その他（手入力）」で入力してください。</p>
+  </div>
+
+  <!-- 現在の演技構成 -->
+  <div class="card" id="card-routine">
+    <div class="card-title">
+      <span>演技構成リスト（上から実施順）</span>
+      <button class="btn-clear" onclick="clearRoutine()">全消去</button>
+    </div>
+    <div class="routine-list" id="routine-list"></div>
+  </div>
+
+  <!-- 技検索・追加パネル -->
+  <div class="card" id="card-pool">
+    <div class="card-title"><span>難度表から技を追加</span></div>
+    <div class="controls-row">
+      <select id="eg-filter" onchange="renderSkillPool()">
+        <option value="ALL">全グループ (EG I〜IV)</option>
+        <option value="1">EG I</option>
+        <option value="2">EG II</option>
+        <option value="3">EG III</option>
+        <option value="4">EG IV</option>
+      </select>
+      <select id="diff-filter" onchange="renderSkillPool()">
+        <option value="ALL">全難度</option>
+        <option value="A">A (0.1)</option>
+        <option value="B">B (0.2)</option>
+        <option value="C">C (0.3)</option>
+        <option value="D">D (0.4)</option>
+        <option value="E">E (0.5)</option>
+        <option value="F">F以上 (0.6~)</option>
+      </select>
+    </div>
+    <div class="controls-row">
+      <input type="text" id="search-input" placeholder="技名・番号・選手名で検索 (例: 新月面, トカチェフ, III-64)" oninput="renderSkillPool()" />
+    </div>
+    <div class="skill-list" id="skill-pool"></div>
+    <div class="jr-legend" id="jr-legend" hidden><span class="jr-mark">●</span>印はFIGジュニアルールで禁止されている技（2025採点規則の表記）</div>
+  </div>
+
+  <!-- 選手名・大会名・保存 -->
+  <details class="card" id="card-profile" open>
+    <summary>選手名・大会名 ／ 保存・読込</summary>
+    <div class="form-grid">
+      <div><span class="field-label">選手名</span><input type="text" id="athlete-name" placeholder="選手名" oninput="setMeta('athlete', this.value)" /></div>
+      <div><span class="field-label">大会名</span><input type="text" id="comp-name" placeholder="大会名" oninput="setMeta('comp', this.value)" /></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-primary" onclick="saveProfile()">💾 この端末に保存（6種目すべて）</button>
+    </div>
+    <div style="margin-top:8px;">
+      <span class="field-label">保存データ</span>
+      <select id="profile-select"></select>
+      <div class="btn-row">
+        <button class="btn-sub" onclick="loadProfile()">読込</button>
+        <button class="btn-sub danger" onclick="deleteProfile()">削除</button>
+        <button class="btn-sub" onclick="exportJSON()">JSONエクスポート</button>
+        <button class="btn-sub" onclick="document.getElementById('import-file').click()">JSONインポート</button>
+        <input type="file" id="import-file" accept="application/json,.json" style="display:none" onchange="importJSON(this)" />
+      </div>
+    </div>
+    <div id="profile-msg"></div>
+    <p class="note">入力中の構成は自動で端末に保持されます。選手・大会ごとに残す場合は「保存」を使ってください。</p>
+  </details>
+</div>
+
+<!-- 6種目一覧シート（A4縦1枚） -->
+<div id="sheet-overlay">
+  <div class="sheet-toolbar">
+    <span>6種目一覧（A4縦1枚）</span>
+    <div class="btn-row">
+      <button class="btn-primary accent" onclick="window.print()">🖨 印刷 / PDF保存</button>
+      <button class="btn-sub" onclick="closeSheet()">閉じる</button>
+    </div>
+  </div>
+  <div id="sheet-scroll"><div id="sheet"></div></div>
+</div>
+
+<script>
+  const DIFF_LIST = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"];
+  const DIFF_VALUES = { A: 0.1, B: 0.2, C: 0.3, D: 0.4, E: 0.5, F: 0.6, G: 0.7, H: 0.8, I: 0.9, J: 1.0 };
+
+  function stepDiff(diff, delta) {
+    const idx = DIFF_LIST.indexOf(diff);
+    if (idx === -1) return diff;
+    const nextIdx = Math.max(0, Math.min(DIFF_LIST.length - 1, idx + delta));
+    return DIFF_LIST[nextIdx];
+  }
+
+  // 2025年版採点規則（男子）＆ 2026年版高等学校男子適用規則 準拠マスタ
+  const SKILL_MASTER = {
+    FX: [
+      // EG I: 跳躍技以外の技
+      { id: "FX_1_1", code: "I-1", name: "倒立から下ろして開脚前挙(脚前挙)支持(2秒)", diff: "A", eg: 1, boxId: "FX_1_1", tags: ["non_acro", "strength"] },
+      { id: "FX_1_2", code: "I-2", name: "脚上挙支持(2秒)", diff: "B", eg: 1, boxId: "FX_1_2", tags: ["non_acro", "strength"] },
+      { id: "FX_1_3", code: "I-3", name: "脚上挙支持(脚が水平,2秒)(マンナ)", diff: "C", eg: 1, boxId: "FX_1_3", tags: ["non_acro", "strength"] },
+      { id: "FX_1_7", code: "I-7", name: "立位から伸腕屈身開脚力倒立(2秒)", diff: "A", eg: 1, boxId: "FX_1_7", tags: ["non_acro", "strength"] },
+      { id: "FX_1_8", code: "I-8", name: "伸腕屈身閉脚力倒立(2秒)・屈腕伸身力倒立(2秒)", diff: "B", eg: 1, boxId: "FX_1_8", tags: ["non_acro", "strength"] },
+      { id: "FX_1_9", code: "I-9", name: "脚上挙支持(2秒)から伸腕屈身閉脚(開脚)力倒立(2秒)", diff: "C", eg: 1, boxId: "FX_1_9", tags: ["non_acro", "strength"] },
+      { id: "FX_1_10", code: "I-10", name: "マンナ(2秒)から伸腕屈身閉脚(開脚)力倒立(2秒)", diff: "D", eg: 1, boxId: "FX_1_10", tags: ["non_acro", "strength"] },
+      { id: "FX_1_13", code: "I-13", name: "正面支持臥から勢いをつけて屈腕伸身力倒立(2秒)", diff: "A", eg: 1, boxId: "FX_1_13", tags: ["non_acro", "strength"] },
+      { id: "FX_1_14", code: "I-14", name: "開脚座(脚前挙支持or開脚前挙支持or正面支持)から伸腕屈身力倒立(2秒)", diff: "B", eg: 1, boxId: "FX_1_14", tags: ["non_acro", "strength"] },
+      { id: "FX_1_16", code: "I-16", name: "マンナ(2秒)から肩転位して倒立(2秒)", diff: "D", eg: 1, boxId: "FX_1_16", tags: ["non_acro", "strength"] },
+      { id: "FX_1_19", code: "I-19", name: "倒立(2秒)", diff: "A", eg: 1, boxId: "FX_1_19", tags: ["non_acro"] },
+      { id: "FX_1_20", code: "I-20", name: "立位から伸腕屈身力十字倒立(2秒)・倒立から下ろして十字倒立(2秒)・後転から十字倒立(2秒)", diff: "B", eg: 1, boxId: "FX_1_20", tags: ["non_acro", "strength"] },
+      { id: "FX_1_21", code: "I-21", name: "開脚座から伸腕屈身力十字倒立(2秒)", diff: "C", eg: 1, boxId: "FX_1_21", tags: ["non_acro", "strength"] },
+      { id: "FX_1_25", code: "I-25", name: "開脚水平支持(2秒)", diff: "A", eg: 1, boxId: "FX_1_25", tags: ["non_acro", "strength"] },
+      { id: "FX_1_27", code: "I-27", name: "水平支持(2秒)・中水平支持(2秒)", diff: "C", eg: 1, boxId: "FX_1_27", tags: ["non_acro", "strength"] },
+      { id: "FX_1_31", code: "I-31", name: "倒立(1回)ひねり・1回(1/2)ひねり倒立", diff: "A", eg: 1, boxId: "FX_1_31", tags: ["non_acro"] },
+      { id: "FX_1_32", code: "I-32", name: "開脚水平支持(2秒)から伸腕伸身力倒立(2秒)", diff: "B", eg: 1, boxId: "FX_1_32", tags: ["non_acro", "strength"] },
+      { id: "FX_1_34", code: "I-34", name: "水平支持(2秒)から伸腕伸身力倒立(2秒)・中水平支持(2秒)から伸腕伸身力十字倒立(2秒)(アルバリーニョ)", diff: "D", eg: 1, boxId: "FX_1_34", tags: ["non_acro", "strength"] },
+      { id: "FX_1_37", code: "I-37", name: "脚上挙などから後方回転開脚立ち", diff: "A", eg: 1, boxId: "FX_1_37", tags: ["non_acro"] },
+      { id: "FX_1_44", code: "I-44", name: "前転開脚前挙支持経過倒立(2秒)", diff: "B", eg: 1, boxId: "FX_1_44", tags: ["non_acro", "strength"] },
+      { id: "FX_1_45", code: "I-45", name: "前転脚前挙支持経過閉脚倒立(2秒)", diff: "C", eg: 1, boxId: "FX_1_45", tags: ["non_acro", "strength"] },
+      { id: "FX_1_49", code: "I-49", name: "前方倒立回転", diff: "A", eg: 1, boxId: "FX_1_49", tags: ["non_acro"] },
+      { id: "FX_1_55", code: "I-55", name: "前後(左右)開脚座(瞬時静止)", diff: "A", eg: 1, boxId: "FX_1_55", tags: ["non_acro"] },
+      { id: "FX_1_61", code: "I-61", name: "片足平均立ち(2秒)", diff: "A", eg: 1, boxId: "FX_1_61", tags: ["non_acro", "scale"] },
+      { id: "FX_1_62", code: "I-62", name: "脚を保持しない180°開脚片足平均立ち(2秒)", diff: "B", eg: 1, boxId: "FX_1_62", tags: ["non_acro", "scale"] },
+      { id: "FX_1_67", code: "I-67", name: "後ろとび正面支持臥", diff: "A", eg: 1, boxId: "FX_1_67", tags: ["non_acro"] },
+      { id: "FX_1_68", code: "I-68", name: "後ろとび屈・伸身正面支持・後ろとび1回ひねり正面支持(エンドー)", diff: "B", eg: 1, boxId: "FX_1_68", tags: ["non_acro"] },
+      { id: "FX_1_73", code: "I-73", name: "バタフライ", diff: "A", eg: 1, boxId: "FX_1_73", tags: ["non_acro"] },
+      { id: "FX_1_74", code: "I-74", name: "バタフライ1回ひねり・後方バタフライ1回ひねり(トンフェイ)", diff: "B", eg: 1, boxId: "FX_1_74", tags: ["non_acro"] },
+      { id: "FX_1_75", code: "I-75", name: "バタフライ2回ひねり", diff: "C", eg: 1, boxId: "FX_1_75", tags: ["non_acro"] },
+      { id: "FX_1_79", code: "I-79", name: "閉脚(開脚)旋回", diff: "A", eg: 1, boxId: "FX_1_79", tags: ["non_acro", "circle"] },
+      { id: "FX_1_80", code: "I-80", name: "開脚(閉脚)旋回倒立", diff: "B", eg: 1, boxId: "FX_1_80", tags: ["non_acro", "circle"] },
+      { id: "FX_1_81", code: "I-81", name: "開脚(閉脚)旋回倒立、下ろして開脚(閉脚)旋回(ゴゴラーゼ)", diff: "C", eg: 1, boxId: "FX_1_81", tags: ["non_acro", "circle"] },
+      { id: "FX_1_82", code: "I-82", name: "開脚旋回とび1回ひねり倒立、下ろして開脚旋回(2回のとびを伴う)", diff: "D", eg: 1, boxId: "FX_1_82", tags: ["non_acro", "circle"] },
+      { id: "FX_1_86", code: "I-86", name: "倒立から下ろして開脚(閉脚)旋回", diff: "B", eg: 1, boxId: "FX_1_86", tags: ["non_acro", "circle"] },
+      { id: "FX_1_91", code: "I-91", name: "開脚旋回ひねり", diff: "A", eg: 1, boxId: "FX_1_91", tags: ["non_acro", "circle"] },
+      { id: "FX_1_92", code: "I-92", name: "開脚旋回1回ひねり(2回の旋回で)", diff: "B", eg: 1, boxId: "FX_1_92", tags: ["non_acro", "circle"] },
+      { id: "FX_1_93", code: "I-93", name: "開脚旋回270°以上ひねり直接倒立(2回の旋回で)", diff: "C", eg: 1, boxId: "FX_1_93", tags: ["non_acro", "circle"] },
+      { id: "FX_1_98", code: "I-98", name: "開脚旋回ひねり倒立", diff: "B", eg: 1, boxId: "FX_1_98", tags: ["non_acro", "circle"] },
+      { id: "FX_1_100", code: "I-100", name: "開脚旋回270°以上ひねり直接倒立、下ろして開脚(閉脚)旋回", diff: "D", eg: 1, boxId: "FX_1_100", tags: ["non_acro", "circle"] },
+      { id: "FX_1_103", code: "I-103", name: "ロシアン360°(540°)転向", diff: "A", eg: 1, boxId: "FX_1_103", tags: ["non_acro", "circle"] },
+      { id: "FX_1_104", code: "I-104", name: "ロシアン720°(900°)転向", diff: "B", eg: 1, boxId: "FX_1_104", tags: ["non_acro", "circle"] },
+      { id: "FX_1_105", code: "I-105", name: "ロシアン1080°以上転向(フェドルチェンコ)", diff: "C", eg: 1, boxId: "FX_1_105", tags: ["non_acro", "circle"] },
+      { id: "FX_1_109", code: "I-109", name: "後転倒立ひねり", diff: "A", eg: 1, boxId: "FX_1_109", tags: ["non_acro"] },
+      { id: "FX_1_110", code: "I-110", name: "後転倒立とび1回ひねり", diff: "B", eg: 1, boxId: "FX_1_110", tags: ["non_acro"] },
+      // EG II: 前方系の跳躍技
+      { id: "FX_2_1", code: "II-1", name: "前転とび・両足踏み切り前転とび", diff: "A", eg: 2, boxId: "FX_2_1", tags: ["salto", "forward"] },
+      { id: "FX_2_4", code: "II-4", name: "前転とび直接前方かかえ込み宙返り(モランディ)", diff: "D", eg: 2, boxId: "FX_2_4", tags: ["salto", "forward"] },
+      { id: "FX_2_7", code: "II-7", name: "伸身前とび前転", diff: "A", eg: 2, boxId: "FX_2_7", tags: ["salto", "forward"] },
+      { id: "FX_2_13", code: "II-13", name: "前方かかえ込み(屈身)宙返り(ひねり)", diff: "A", eg: 2, boxId: "FX_2_13", tags: ["salto", "forward"] },
+      { id: "FX_2_14", code: "II-14", name: "前方伸身宙返り(ひねり)", diff: "B", eg: 2, boxId: "FX_2_14", tags: ["salto", "forward"] },
+      { id: "FX_2_16", code: "II-16", name: "前方かかえ込み2回宙返り(ひねり)", diff: "D", eg: 2, boxId: "FX_2_16", tags: ["salto", "forward", "double_salto"] },
+      { id: "FX_2_17", code: "II-17", name: "前方屈身2回宙返り(ひねり)", diff: "E", eg: 2, boxId: "FX_2_17", tags: ["salto", "forward", "double_salto"] },
+      { id: "FX_2_36", code: "II-36", name: "前方かかえ込み2回宙返り1回ひねり", diff: "F", eg: 2, boxId: "FX_2_36", tags: ["salto", "forward", "double_salto"] },
+      { id: "FX_2_38", code: "II-38", name: "前方かかえ込み(屈身)宙返り正面支持臥", diff: "B", eg: 2, boxId: "FX_2_38", tags: ["salto", "forward"] },
+      { id: "FX_2_42", code: "II-42", name: "前方かかえ込み2回宙返り3/2ひねり(ザパタ)", diff: "F", eg: 2, boxId: "FX_2_42", tags: ["salto", "forward", "double_salto"] },
+      { id: "FX_2_46", code: "II-46", name: "前とびひねり後方かかえ込み2回宙返り(デファー)", diff: "D", eg: 2, boxId: "FX_2_46", tags: ["salto", "forward", "double_salto"] },
+      { id: "FX_2_48", code: "II-48", name: "前方伸身(屈身)2回宙返り3/2ひねり(ザパタ2)", diff: "G", eg: 2, boxId: "FX_2_48", tags: ["salto", "forward", "double_salto"] },
+      // EG III: 後方系の跳躍技
+      { id: "FX_3_1", code: "III-1", name: "後方かかえ込み(屈身)宙返り", diff: "A", eg: 3, boxId: "FX_3_1", tags: ["salto", "backward"] },
+      { id: "FX_3_2", code: "III-2", name: "後方伸身宙返り・テンポ宙返り", diff: "B", eg: 3, boxId: "FX_3_2", tags: ["salto", "backward"] },
+      { id: "FX_3_3", code: "III-3", name: "後方かかえ込み2回宙返り", diff: "C", eg: 3, boxId: "FX_3_3", tags: ["salto", "backward", "double_salto"] },
+      { id: "FX_3_4", code: "III-4", name: "後方かかえ込み2回宙返り1回ひねり・後ろとびひねり前方かかえ込み2回宙返り(ひねり)(ツカハラ)", diff: "D", eg: 3, boxId: "FX_3_4", tags: ["salto", "backward", "double_salto"] },
+      { id: "FX_3_5", code: "III-5", name: "後方かかえ込み2回宙返り2回(3/2)ひねり・後方伸身宙返り3/2ひねり前方かかえ込み宙返り(コロステリエフ)", diff: "E", eg: 3, boxId: "FX_3_5", tags: ["salto", "backward", "double_salto"] },
+      { id: "FX_3_6", code: "III-6", name: "後方かかえ込み2回宙返り3回ひねり(リ・ジョンソン)", diff: "G", eg: 3, boxId: "FX_3_6", tags: ["salto", "backward", "double_salto"] },
+      { id: "FX_3_7", code: "III-7", name: "後方かかえ込み(屈身)宙返りひねり(後ろとびひねりからも含む)", diff: "A", eg: 3, boxId: "FX_3_7", tags: ["salto", "backward"] },
+      { id: "FX_3_8", code: "III-8", name: "後方伸身宙返りひねり(後ろとびひねりからも含む)", diff: "B", eg: 3, boxId: "FX_3_8", tags: ["salto", "backward"] },
+      { id: "FX_3_11", code: "III-11", name: "後ろとびひねり前方屈身2回宙返り(ひねり)", diff: "E", eg: 3, boxId: "FX_3_11", tags: ["salto", "backward", "double_salto"] },
+      { id: "FX_3_12", code: "III-12", name: "後方かかえ込み2回宙返り5/2ひねり", diff: "F", eg: 3, boxId: "FX_3_12", tags: ["salto", "backward", "double_salto"] },
+      { id: "FX_3_13", code: "III-13", name: "後転とび", diff: "A", eg: 3, boxId: "FX_3_13", tags: ["salto", "backward"] },
+      { id: "FX_3_16", code: "III-16", name: "後方屈身2回宙返り", diff: "D", eg: 3, boxId: "FX_3_16", tags: ["salto", "backward", "double_salto"] },
+      { id: "FX_3_18", code: "III-18", name: "後方かかえ込み3回宙返り(リューキン)", diff: "I", eg: 3, boxId: "FX_3_18", tags: ["salto", "backward", "double_salto"] },
+      { id: "FX_3_24", code: "III-24", name: "後方屈身3回宙返り(ナゴルニー)", diff: "J", eg: 3, boxId: "FX_3_24", tags: ["salto", "backward", "double_salto"] },
+      { id: "FX_3_29", code: "III-29", name: "側方開脚2回宙返り3/4ひねり(ロウ・ユン)", diff: "E", eg: 3, boxId: "FX_3_29", tags: ["salto", "backward", "double_salto"] },
+      { id: "FX_3_30", code: "III-30", name: "後方伸身2回宙返り5/2ひねり", diff: "H", eg: 3, boxId: "FX_3_30", tags: ["salto", "backward", "double_salto"] },
+      { id: "FX_3_31", code: "III-31", name: "後ろとびひねり前転", diff: "A", eg: 3, boxId: "FX_3_31", tags: ["salto", "backward"] },
+      { id: "FX_3_35", code: "III-35", name: "後方伸身宙返り1回ひねり即後方屈身宙返り", diff: "E", eg: 3, boxId: "FX_3_35", tags: ["salto", "backward", "double_salto"] },
+      { id: "FX_3_36", code: "III-36", name: "後方伸身宙返り2回ひねり即後方屈身宙返り(コリバノフ)", diff: "F", eg: 3, boxId: "FX_3_36", tags: ["salto", "backward", "double_salto"] },
+      { id: "FX_3_41", code: "III-41", name: "後方伸身2回宙返り(ひねり)・後ろとびひねり前方伸身2回宙返り(タマヨ)", diff: "E", eg: 3, boxId: "FX_3_41", tags: ["salto", "backward", "double_salto"] },
+      { id: "FX_3_42", code: "III-42", name: "後方伸身2回宙返り3/2ひねり・後ろとびひねり前方伸身2回宙返り1回ひねり(ヒポリト)", diff: "G", eg: 3, boxId: "FX_3_42", tags: ["salto", "backward", "double_salto"] },
+      { id: "FX_3_48", code: "III-48", name: "後方伸身2回宙返り1回ひねり・後ろとびひねり前方伸身2回宙返りひねり(ペネフ)", diff: "F", eg: 3, boxId: "FX_3_48", tags: ["salto", "backward", "double_salto"] },
+      { id: "FX_3_54", code: "III-54", name: "後方伸身2回宙返り2回ひねり", diff: "G", eg: 3, boxId: "FX_3_54", tags: ["salto", "backward", "double_salto"] },
+      { id: "FX_3_60", code: "III-60", name: "後方かかえ込み2回宙返り7/2ひねり(ミナミ)", diff: "H", eg: 3, boxId: "FX_3_60", tags: ["salto", "backward", "double_salto"] },
+      { id: "FX_3_66", code: "III-66", name: "後方伸身2回宙返り3回ひねり(シライ3)", diff: "I", eg: 3, boxId: "FX_3_66", tags: ["salto", "backward", "double_salto"] },
+      { id: "FX_3_72", code: "III-72", name: "後方伸身2回宙返り7/2ひねり(ジャーマン)", diff: "J", eg: 3, boxId: "FX_3_72", tags: ["salto", "backward", "double_salto"] },
+      // EG IV: 1回以上のひねりを伴う前方・後方の1回宙返り技
+      { id: "FX_4_2", code: "IV-2", name: "前方かかえ込み宙返り1回(3/2)ひねり", diff: "B", eg: 4, boxId: "FX_4_2", tags: ["salto", "forward", "single_twist"] },
+      { id: "FX_4_3", code: "IV-3", name: "前方伸身宙返り1回(3/2)ひねり", diff: "C", eg: 4, boxId: "FX_4_3", tags: ["salto", "forward", "single_twist"] },
+      { id: "FX_4_4", code: "IV-4", name: "前方伸身宙返り2回ひねり", diff: "D", eg: 4, boxId: "FX_4_4", tags: ["salto", "forward", "single_twist"] },
+      { id: "FX_4_5", code: "IV-5", name: "前方伸身宙返り5/2ひねり", diff: "E", eg: 4, boxId: "FX_4_5", tags: ["salto", "forward", "single_twist"] },
+      { id: "FX_4_6", code: "IV-6", name: "前方伸身宙返り3回ひねり(シライ2)", diff: "F", eg: 4, boxId: "FX_4_6", tags: ["salto", "forward", "single_twist"] },
+      { id: "FX_4_8", code: "IV-8", name: "後方伸身宙返り1回ひねり", diff: "B", eg: 4, boxId: "FX_4_8", tags: ["salto", "backward", "single_twist"] },
+      { id: "FX_4_9", code: "IV-9", name: "後方伸身宙返り3/2(2回)ひねり", diff: "C", eg: 4, boxId: "FX_4_9", tags: ["salto", "backward", "single_twist"] },
+      { id: "FX_4_10", code: "IV-10", name: "後方伸身宙返り5/2ひねり", diff: "D", eg: 4, boxId: "FX_4_10", tags: ["salto", "backward", "single_twist"] },
+      { id: "FX_4_11", code: "IV-11", name: "後方伸身宙返り7/2ひねり(ゴンザレス)", diff: "E", eg: 4, boxId: "FX_4_11", tags: ["salto", "backward", "single_twist"] },
+      { id: "FX_4_12", code: "IV-12", name: "前方伸身宙返り7/2ひねり(ゴシマ)", diff: "G", eg: 4, boxId: "FX_4_12", tags: ["salto", "forward", "single_twist"] },
+      { id: "FX_4_14", code: "IV-14", name: "後方かかえ込み宙返り3/2ひねり", diff: "B", eg: 4, boxId: "FX_4_14", tags: ["salto", "backward", "single_twist"] },
+      { id: "FX_4_22", code: "IV-22", name: "後方伸身宙返り3回ひねり", diff: "D", eg: 4, boxId: "FX_4_22", tags: ["salto", "backward", "single_twist"] },
+      { id: "FX_4_24", code: "IV-24", name: "後方伸身宙返り4回ひねり(シライ/グエン)", diff: "F", eg: 4, boxId: "FX_4_24", tags: ["salto", "backward", "single_twist"] },
+    ],
+    PH: [
+      // EG I: 片脚振動技・交差技
+      { id: "PH_1_1_L", code: "I-1(左)", name: "正交差 (左)", diff: "A", eg: 1, boxId: "PH_1_1", hsNote: "高校:左右各1技可", tags: ["scissor", "hs_scissor_1"] },
+      { id: "PH_1_1_R", code: "I-1(右)", name: "正交差 (右)", diff: "A", eg: 1, boxId: "PH_1_1", hsNote: "高校:左右各1技可", tags: ["scissor", "hs_scissor_1"] },
+      { id: "PH_1_2", code: "I-2", name: "正交差横移動(ひねり)", diff: "B", eg: 1, boxId: "PH_1_2", tags: ["scissor"] },
+      { id: "PH_1_3", code: "I-3", name: "正交差とび横移動(馬端~馬端)", diff: "C", eg: 1, boxId: "PH_1_3", tags: ["scissor"] },
+      { id: "PH_1_7", code: "I-7", name: "正交差ひねり", diff: "A", eg: 1, boxId: "PH_1_7", tags: ["scissor"] },
+      { id: "PH_1_8", code: "I-8", name: "正交差ひねり逆交差入れ", diff: "B", eg: 1, boxId: "PH_1_8", tags: ["scissor"] },
+      { id: "PH_1_9", code: "I-9", name: "正交差横移動ひねり逆交差入れ", diff: "C", eg: 1, boxId: "PH_1_9", tags: ["scissor"] },
+      { id: "PH_1_10", code: "I-10", name: "正交差横移動ひねり逆交差入れ(馬端~馬端)(ミクラック)", diff: "D", eg: 1, boxId: "PH_1_10", tags: ["scissor"] },
+      { id: "PH_1_15", code: "I-15", name: "正交差倒立横移動ひねり逆交差入れ(ステパンヤン)", diff: "C", eg: 1, boxId: "PH_1_15", tags: ["scissor", "ph_hdst"] },
+      { id: "PH_1_20", code: "I-20", name: "開脚支持から後ろ抜き倒立下ろして開脚支持", diff: "B", eg: 1, boxId: "PH_1_20", tags: ["ph_hdst"] },
+      { id: "PH_1_22", code: "I-22", name: "正交差ひねり一把手上倒立経過逆交差入れ(リーニン)(ブライアン)", diff: "D", eg: 1, boxId: "PH_1_22", tags: ["scissor", "ph_hdst"] },
+      { id: "PH_1_25_L", code: "I-25(左)", name: "逆交差 (左)", diff: "A", eg: 1, boxId: "PH_1_25", hsNote: "高校:左右各1技可", tags: ["scissor", "hs_scissor_25"] },
+      { id: "PH_1_25_R", code: "I-25(右)", name: "逆交差 (右)", diff: "A", eg: 1, boxId: "PH_1_25", hsNote: "高校:左右各1技可", tags: ["scissor", "hs_scissor_25"] },
+      { id: "PH_1_26", code: "I-26", name: "逆交差横移動(ひねり)", diff: "B", eg: 1, boxId: "PH_1_26", tags: ["scissor"] },
+      { id: "PH_1_27", code: "I-27", name: "逆交差とび横移動(馬端~馬端)", diff: "C", eg: 1, boxId: "PH_1_27", tags: ["scissor"] },
+      { id: "PH_1_31", code: "I-31", name: "逆交差ひねり", diff: "A", eg: 1, boxId: "PH_1_31", tags: ["scissor"] },
+      { id: "PH_1_32", code: "I-32", name: "逆交差ひねり正交差入れ", diff: "B", eg: 1, boxId: "PH_1_32", tags: ["scissor"] },
+      { id: "PH_1_39", code: "I-39", name: "開脚支持後ろ振り一把手上倒立経過、逆交差入れ", diff: "C", eg: 1, boxId: "PH_1_39", tags: ["scissor", "ph_hdst"] },
+      // EG II: 旋回・旋回倒立・転向技
+      { id: "PH_2_1", code: "II-1", name: "横向き旋回・横向き開脚旋回(トーマス)", diff: "A", eg: 2, boxId: "PH_2_1", tags: ["circle"] },
+      { id: "PH_2_2", code: "II-2", name: "両把手を挟んで横向き旋回・あん部馬背横向き旋回", diff: "B", eg: 2, boxId: "PH_2_2", tags: ["circle"] },
+      { id: "PH_2_7", code: "II-7", name: "馬端中向き縦向き旋回", diff: "A", eg: 2, boxId: "PH_2_7", tags: ["circle"] },
+      { id: "PH_2_8", code: "II-8", name: "一把手上縦向き旋回(前または後に1/4転向を伴っても)", diff: "B", eg: 2, boxId: "PH_2_8", tags: [] },
+      { id: "PH_2_13", code: "II-13", name: "馬端外向き縦向き旋回", diff: "A", eg: 2, boxId: "PH_2_13", tags: ["circle"] },
+      { id: "PH_2_14", code: "II-14", name: "あん部馬背縦向き旋回", diff: "B", eg: 2, boxId: "PH_2_14", tags: ["circle"] },
+      { id: "PH_2_25", code: "II-25", name: "旋回1/4ひねり", diff: "A", eg: 2, boxId: "PH_2_25", tags: [] },
+      { id: "PH_2_26", code: "II-26", name: "旋回ひねり(ケイハ2)", diff: "B", eg: 2, boxId: "PH_2_26", tags: [] },
+      { id: "PH_2_28", code: "II-28", name: "一把手を挟んで横向き(開脚)旋回1回ひねり(2回以内の旋回で)", diff: "D", eg: 2, boxId: "PH_2_28", tags: ["spindle"] },
+      { id: "PH_2_29", code: "II-29", name: "横向き(開脚)旋回1回ひねりで逆馬端へ移動し再び戻る(2回以内の旋回で)(アイヒホルン)", diff: "E", eg: 2, boxId: "PH_2_29", tags: ["spindle"] },
+      { id: "PH_2_30", code: "II-30", name: "両把手を挟んで(開脚)旋回1回ひねり(2回以内の旋回で)(ケイハ1)(ケイハ5)", diff: "F", eg: 2, boxId: "PH_2_30", tags: ["spindle"] },
+      { id: "PH_2_34", code: "II-34", name: "馬端旋回1回ひねり(2回以内の旋回で)(マジャール)", diff: "D", eg: 2, boxId: "PH_2_34", tags: ["spindle"] },
+      { id: "PH_2_35", code: "II-35", name: "両把手上開脚旋回1回ひねり(2回以内の旋回で)(ベルキ)", diff: "E", eg: 2, boxId: "PH_2_35", tags: ["spindle"] },
+      { id: "PH_2_36", code: "II-36", name: "あん部馬背縦向き旋回1回ひねり(2回以内の旋回で)", diff: "F", eg: 2, boxId: "PH_2_36", tags: ["spindle"] },
+      { id: "PH_2_38", code: "II-38", name: "シュテクリA(DSA)*把手上または一把手を挟んで", diff: "B", eg: 2, boxId: "PH_2_38", tags: [] },
+      { id: "PH_2_40", code: "II-40", name: "両把手を挟んでシュテクリA(ケイハ3)(ケイハ6)", diff: "D", eg: 2, boxId: "PH_2_40", tags: [] },
+      { id: "PH_2_44", code: "II-44", name: "シュテクリB(DSB)", diff: "B", eg: 2, boxId: "PH_2_44", tags: [] },
+      { id: "PH_2_51", code: "II-51", name: "(開脚)旋回倒立ひねり、下ろして(開脚)旋回(ティッペルト)", diff: "C", eg: 2, boxId: "PH_2_51", tags: ["ph_hdst"] },
+      { id: "PH_2_52", code: "II-52", name: "開脚背面とび横移動倒立経過、下ろして(開脚)旋回", diff: "D", eg: 2, boxId: "PH_2_52", tags: ["ph_hdst"] },
+      { id: "PH_2_54", code: "II-54", name: "下向き逆移動(DSAor一把手上旋回)倒立3/3部分移動1回ひねり、下ろして開脚旋回(ブスナリ)", diff: "F", eg: 2, boxId: "PH_2_54", tags: ["ph_hdst"] },
+      { id: "PH_2_55", code: "II-55", name: "上向き転向", diff: "A", eg: 2, boxId: "PH_2_55", tags: [] },
+      { id: "PH_2_56", code: "II-56", name: "一腕上上向き270°転向(縦向き〜横向き)", diff: "B", eg: 2, boxId: "PH_2_56", tags: [] },
+      { id: "PH_2_57", code: "II-57", name: "一腕上上向き270°転向(横向き〜縦向き)(ベルトンチェリ)", diff: "C", eg: 2, boxId: "PH_2_57", tags: [] },
+      { id: "PH_2_58", code: "II-58", name: "一腕上上向き全転向(ショーン)", diff: "D", eg: 2, boxId: "PH_2_58", tags: [] },
+      { id: "PH_2_62", code: "II-62", name: "直接トラムロー", diff: "B", eg: 2, boxId: "PH_2_62", tags: [] },
+      { id: "PH_2_68", code: "II-68", name: "下向き逆移動・一腕上下向き270°転向(縦向き〜横向き)", diff: "B", eg: 2, boxId: "PH_2_68", tags: [] },
+      { id: "PH_2_69", code: "II-69", name: "一腕上下向き270°転向(両把手から一把手上縦向き支持)(ダフチャン)", diff: "C", eg: 2, boxId: "PH_2_69", tags: [] },
+      { id: "PH_2_71", code: "II-71", name: "一腕上下向き全転向(ベズゴ)", diff: "E", eg: 2, boxId: "PH_2_71", tags: [] },
+      { id: "PH_2_73", code: "II-73", name: "馬端下向き転向", diff: "A", eg: 2, boxId: "PH_2_73", tags: [] },
+      { id: "PH_2_74", code: "II-74", name: "把手上(一把手を挟んで)下向き転向", diff: "B", eg: 2, boxId: "PH_2_74", tags: [] },
+      { id: "PH_2_76", code: "II-76", name: "両把手を挟んで下向き転向(ピネーロ)", diff: "D", eg: 2, boxId: "PH_2_76", tags: [] },
+      { id: "PH_2_79", code: "II-79", name: "下向き正転向移動", diff: "A", eg: 2, boxId: "PH_2_79", tags: [] },
+      { id: "PH_2_85", code: "II-85", name: "把手上ロシアン180°(270°)転向", diff: "A", eg: 2, boxId: "PH_2_85", tags: [] },
+      { id: "PH_2_91", code: "II-91", name: "把手上ロシアン360°(540°)転向", diff: "A", eg: 2, boxId: "PH_2_91", tags: ["russian", "russian_pommel"] },
+      { id: "PH_2_92", code: "II-92", name: "把手上ロシアン720°(900°)転向", diff: "B", eg: 2, boxId: "PH_2_92", tags: ["russian", "russian_pommel"] },
+      { id: "PH_2_93", code: "II-93", name: "把手上ロシアン1080°以上転向", diff: "C", eg: 2, boxId: "PH_2_93", tags: ["russian", "russian_pommel"] },
+      { id: "PH_2_97", code: "II-97", name: "馬端馬背ロシアン180°(270°)転向(移動)", diff: "A", eg: 2, boxId: "PH_2_97", tags: [] },
+      { id: "PH_2_103", code: "II-103", name: "馬端馬背ロシアン360°(540°)転向", diff: "A", eg: 2, boxId: "PH_2_103", tags: ["russian", "russian_end"] },
+      { id: "PH_2_104", code: "II-104", name: "馬端馬背ロシアン720°(900°)転向", diff: "B", eg: 2, boxId: "PH_2_104", tags: ["russian", "russian_end"] },
+      { id: "PH_2_105", code: "II-105", name: "馬端馬背ロシアン1080°以上転向", diff: "C", eg: 2, boxId: "PH_2_105", tags: ["russian", "russian_end"] },
+      { id: "PH_2_110", code: "II-110", name: "一把手上(あん部馬背)ロシアン180°(270°)転向", diff: "B", eg: 2, boxId: "PH_2_110", tags: [] },
+      { id: "PH_2_111", code: "II-111", name: "一把手上(あん部馬背)ロシアン360°(540°)転向", diff: "C", eg: 2, boxId: "PH_2_111", tags: ["russian", "russian_pommel"] },
+      { id: "PH_2_112", code: "II-112", name: "一把手上(あん部馬背)ロシアン720°(900°)転向", diff: "D", eg: 2, boxId: "PH_2_112", tags: ["russian", "russian_pommel"] },
+      { id: "PH_2_113", code: "II-113", name: "一把手上(あん部馬背)ロシアン1080°以上転向", diff: "E", eg: 2, boxId: "PH_2_113", tags: ["russian", "russian_pommel"] },
+      { id: "PH_2_COMB_E", code: "II-Comb(E)", name: "E難度コンバイン (R360+2フロップ 等)", diff: "E", eg: 2, boxId: "PH_2_COMB", tags: ["combine"] },
+      { id: "PH_2_COMB_F", code: "II-Comb(F)", name: "F難度コンバイン (R720+2フロップ / ベルトンチェリ+R360 等)", diff: "F", eg: 2, boxId: "PH_2_COMB", tags: ["combine"] },
+      { id: "PH_2_FLOP_D", code: "II-Flop(D)", name: "D難度フロップ (DSB+DSB+DSA 等)", diff: "D", eg: 2, boxId: "PH_2_FLOP", tags: ["flop"] },
+      { id: "PH_2_FLOP_E", code: "II-Flop(E)", name: "E難度フロップ (一把手旋回+DSB+DSB+DSA 等)", diff: "E", eg: 2, boxId: "PH_2_FLOP", tags: ["flop"] },
+      // EG III: 旋回移動・転向移動技
+      { id: "PH_3_1", code: "III-1", name: "横移動(1/3部分)*1/4転向を伴っても", diff: "A", eg: 3, boxId: "PH_3_1", tags: [] },
+      { id: "PH_3_2", code: "III-2", name: "横移動(3/3:馬端-把手-把手-馬端)", diff: "B", eg: 3, boxId: "PH_3_2", tags: [] },
+      { id: "PH_3_3", code: "III-3", name: "横移動(3/3:馬端-あん部馬背-馬端)", diff: "C", eg: 3, boxId: "PH_3_3", tags: [] },
+      { id: "PH_3_4", code: "III-4", name: "(とび)横移動(3/3:馬端-馬端)*1回以内の旋回で", diff: "D", eg: 3, boxId: "PH_3_4", tags: [] },
+      { id: "PH_3_8", code: "III-8", name: "とび横移動(1/3部分)", diff: "B", eg: 3, boxId: "PH_3_8", tags: [] },
+      { id: "PH_3_9", code: "III-9", name: "とび横移動(3/3:馬端-両把手-馬端)", diff: "C", eg: 3, boxId: "PH_3_9", tags: [] },
+      { id: "PH_3_11", code: "III-11", name: "背面とび横移動(馬端馬背-馬端馬背)(ヤマワキ)", diff: "E", eg: 3, boxId: "PH_3_11", tags: [] },
+      { id: "PH_3_14", code: "III-14", name: "縦向き前(後ろ)移動1/4ひねり両把手横向き支持", diff: "B", eg: 3, boxId: "PH_3_14", tags: [] },
+      { id: "PH_3_15", code: "III-15", name: "全ての横向き旋回移動ひねり", diff: "C", eg: 3, boxId: "PH_3_15", tags: [] },
+      { id: "PH_3_17", code: "III-17", name: "正面横移動ひねり、背面横移動ひねり(馬端~馬端)", diff: "E", eg: 3, boxId: "PH_3_17", tags: [] },
+      { id: "PH_3_22", code: "III-22", name: "一把手を越えて縦(横)向き3/3移動ひねり(ニンレイズ)(ティトフ)", diff: "D", eg: 3, boxId: "PH_3_22", tags: [] },
+      { id: "PH_3_23", code: "III-23", name: "両把手を越えて縦向き3/3移動ひねり(ニンレイズ2)(ケイハ4)", diff: "E", eg: 3, boxId: "PH_3_23", tags: [] },
+      { id: "PH_3_29", code: "III-29", name: "開脚旋回3/3移動1回ひねり(2回以内の旋回で)(ウルジカ2)(バークハート)", diff: "E", eg: 3, boxId: "PH_3_29", tags: [] },
+      { id: "PH_3_32", code: "III-32", name: "縦向き前移動(2/3or1/2部分)", diff: "B", eg: 3, boxId: "PH_3_32", tags: [] },
+      { id: "PH_3_33", code: "III-33", name: "縦向き前移動(3/3:馬端-把手-把手-馬端)", diff: "C", eg: 3, boxId: "PH_3_33", tags: ["cross_travel_33"] },
+      { id: "PH_3_34", code: "III-34", name: "縦向き前移動(3/3:馬端-把手-あん部馬背-把手-馬端)(マジャール)", diff: "D", eg: 3, boxId: "PH_3_34", tags: ["cross_travel_33"] },
+      { id: "PH_3_35", code: "III-35", name: "縦向き(とび)前移動(馬端-馬端)(ドリッグス)", diff: "E", eg: 3, boxId: "PH_3_35", tags: ["cross_travel_33"] },
+      { id: "PH_3_37", code: "III-37", name: "縦向き後ろ移動(1/3部分)", diff: "A", eg: 3, boxId: "PH_3_37", tags: [] },
+      { id: "PH_3_38", code: "III-38", name: "縦向き後ろ移動(2/3or1/2部分)", diff: "B", eg: 3, boxId: "PH_3_38", tags: [] },
+      { id: "PH_3_39", code: "III-39", name: "縦向き後ろ移動(3/3:馬端-把手-把手-馬端)", diff: "C", eg: 3, boxId: "PH_3_39", tags: ["cross_travel_33"] },
+      { id: "PH_3_40", code: "III-40", name: "縦向き後ろ移動(3/3:馬端-把手-あん部馬背-把手-馬端)(シバド)", diff: "D", eg: 3, boxId: "PH_3_40", tags: ["cross_travel_33"] },
+      { id: "PH_3_41", code: "III-41", name: "縦向き(とび)後ろ移動(馬端-馬端)(クルバノフ)(リード)", diff: "E", eg: 3, boxId: "PH_3_41", tags: ["cross_travel_33"] },
+      { id: "PH_3_46", code: "III-46", name: "上向き転向、下向き逆移動、上向き転向(モギルニー)", diff: "D", eg: 3, boxId: "PH_3_46", tags: [] },
+      { id: "PH_3_52", code: "III-52", name: "下向き逆移動、上向き転向、下向き逆移動(ベレンキ)", diff: "D", eg: 3, boxId: "PH_3_52", tags: [] },
+      { id: "PH_3_57", code: "III-57", name: "馬端横向き支持から下向き正転向移動(把手間に着手なしで逆馬端へ)(横向き~横向き、横向き~縦向き)", diff: "C", eg: 3, boxId: "PH_3_57", tags: ["russian_travel"] },
+      { id: "PH_3_58", code: "III-58", name: "馬端馬背支持から下向き正転向移動(馬端~馬端、把手または把手間に着手なしで)(横向き~横向き、横向き~縦向き、縦向き~横向き、縦向き〜縦向き)(トンフェイ)", diff: "D", eg: 3, boxId: "PH_3_58", tags: ["russian_travel"] },
+      { id: "PH_3_59", code: "III-59", name: "馬端縦向き支持から両把手を越えてロシアン360°(以上)正転向(バンメン)", diff: "E", eg: 3, boxId: "PH_3_59", tags: ["russian_travel"] },
+      { id: "PH_3_64", code: "III-64", name: "馬端横向き支持からロシアン630°(以上)転向移動(3/3部分)", diff: "D", eg: 3, boxId: "PH_3_64", tags: ["russian_travel"] },
+      { id: "PH_3_65", code: "III-65", name: "ロシアン720°(以上)転向移動(3/3部分:あん部馬背へ両手で着手)(ウ・グォニアン)", diff: "E", eg: 3, boxId: "PH_3_65", tags: ["russian_travel"] },
+      { id: "PH_3_70", code: "III-70", name: "ロシアン360°転向移動(3/3部分)(ロス)", diff: "D", eg: 3, boxId: "PH_3_70", tags: ["russian_travel"] },
+      { id: "PH_3_75", code: "III-75", name: "馬端外向き支持から遠い方の把手へ下向き逆移動、一把手上縦向き外向き支持(ロメロ)", diff: "C", eg: 3, boxId: "PH_3_75", tags: [] },
+      { id: "PH_3_76", code: "III-76", name: "馬端外向き支持から下向き逆移動で反対の馬端外向き支持(アブ・アル・サウド)", diff: "D", eg: 3, boxId: "PH_3_76", tags: [] },
+      // EG IV: 終末技
+      { id: "PH_4_1", code: "IV-1", name: "下向き転向下り・馬端ロシアン180°(270°)転向下り", diff: "A", eg: 4, boxId: "PH_4_1", isDismount: true, tags: ["dismount"] },
+      { id: "PH_4_2", code: "IV-2", name: "シャギニアン下り", diff: "B", eg: 4, boxId: "PH_4_2", isDismount: true, tags: ["dismount"] },
+      { id: "PH_4_4", code: "IV-4", name: "旋回倒立450°(以上)ひねり3/3部分移動下り(コリバノフ)", diff: "D", eg: 4, boxId: "PH_4_4", isDismount: true, tags: ["dismount"] },
+      { id: "PH_4_5", code: "IV-5", name: "DSA倒立450°(以上)ひねり3/3部分移動下り", diff: "E", eg: 4, boxId: "PH_4_5", isDismount: true, tags: ["dismount"] },
+      { id: "PH_4_7", code: "IV-7", name: "馬端馬背ロシアン360°(540°)転向下り", diff: "A", eg: 4, boxId: "PH_4_7", isDismount: true, tags: ["russian", "russian_end", "dismount"] },
+      { id: "PH_4_8", code: "IV-8", name: "馬端馬背ロシアン720°(900°)転向下り", diff: "B", eg: 4, boxId: "PH_4_8", isDismount: true, tags: ["russian", "russian_end", "dismount"] },
+      { id: "PH_4_9", code: "IV-9", name: "馬端ロシアン1080°(以上)転向下り1080oormore.", diff: "C", eg: 4, boxId: "PH_4_9", isDismount: true, tags: ["russian", "russian_end", "dismount"] },
+      { id: "PH_4_10", code: "IV-10", name: "両把手から1/4転向、ただちに一把手上ロシアン270°転向倒立下り(ドリーゼ)", diff: "D", eg: 4, boxId: "PH_4_10", isDismount: true, tags: ["dismount"] },
+      { id: "PH_4_13", code: "IV-13", name: "下向き正移動下向き転向下り", diff: "A", eg: 4, boxId: "PH_4_13", isDismount: true, tags: ["dismount"] },
+      { id: "PH_4_15", code: "IV-15", name: "DSA(下向き逆移動or一把手上旋回)倒立下り", diff: "C", eg: 4, boxId: "PH_4_15", isDismount: true, tags: ["dismount"] },
+      { id: "PH_4_16", code: "IV-16", name: "DSA(下向き逆移動)直接背面とび横移動倒立下り(ルース)(イェッセン)", diff: "D", eg: 4, boxId: "PH_4_16", isDismount: true, tags: ["dismount"] },
+      { id: "PH_4_20", code: "IV-20", name: "旋回倒立下り・旋回倒立270°ひねり下り(移動の有無に関わらず)", diff: "B", eg: 4, boxId: "PH_4_20", isDismount: true, tags: ["dismount"] },
+      { id: "PH_4_21", code: "IV-21", name: "旋回背面とび横移動倒立下り", diff: "C", eg: 4, boxId: "PH_4_21", isDismount: true, tags: ["dismount"] },
+      { id: "PH_4_22", code: "IV-22", name: "馬端から反対の馬端へロシアン180°転向移動倒立下り(ペルラン)", diff: "D", eg: 4, boxId: "PH_4_22", isDismount: true, tags: ["dismount"] },
+    ],
+    SR: [
+      // EG I: 振動・振動倒立技
+      { id: "SR_1_1", code: "I-1", name: "前振り上がり支持", diff: "A", eg: 1, boxId: "SR_1_1", tags: ["swing"] },
+      { id: "SR_1_7", code: "I-7", name: "支持後ろ振り、前に回りながら懸垂", diff: "A", eg: 1, boxId: "SR_1_7", tags: ["swing"] },
+      { id: "SR_1_8", code: "I-8", name: "前振り上がり支持前方回転振り出し懸垂後ろ振り(ケキ)", diff: "B", eg: 1, boxId: "SR_1_8", tags: ["swing"] },
+      { id: "SR_1_19", code: "I-19", name: "ほん転逆上がり支持", diff: "A", eg: 1, boxId: "SR_1_19", tags: ["swing"] },
+      { id: "SR_1_20", code: "I-20", name: "後方車輪倒立経過・ほん転逆上がり倒立経過", diff: "B", eg: 1, boxId: "SR_1_20", tags: ["swing"] },
+      { id: "SR_1_21", code: "I-21", name: "後方かかえ込み2回宙返り懸垂(グチョギー)", diff: "C", eg: 1, boxId: "SR_1_21", junior: true, tags: ["swing"] },
+      { id: "SR_1_22", code: "I-22", name: "後方屈身(伸身)2回宙返り懸垂(オニール)", diff: "D", eg: 1, boxId: "SR_1_22", junior: true, tags: ["swing"] },
+      { id: "SR_1_25", code: "I-25", name: "後方屈身(伸身)懸垂回転", diff: "A", eg: 1, boxId: "SR_1_25", tags: ["swing"] },
+      { id: "SR_1_31", code: "I-31", name: "後ろ振り上がり支持", diff: "A", eg: 1, boxId: "SR_1_31", tags: ["swing"] },
+      { id: "SR_1_32", code: "I-32", name: "前方車輪倒立経過・後ろ振り上がり倒立経過", diff: "B", eg: 1, boxId: "SR_1_32", tags: ["swing"] },
+      { id: "SR_1_37", code: "I-37", name: "前方屈身(伸身)懸垂回転", diff: "A", eg: 1, boxId: "SR_1_37", tags: ["swing"] },
+      { id: "SR_1_38", code: "I-38", name: "前方ほん転逆上がり支持(ホンマ)", diff: "B", eg: 1, boxId: "SR_1_38", tags: ["swing"] },
+      { id: "SR_1_39", code: "I-39", name: "前方伸身ほん転逆上がり支持", diff: "C", eg: 1, boxId: "SR_1_39", tags: ["swing"] },
+      { id: "SR_1_43", code: "I-43", name: "懸垂からゆっくりと肩転位", diff: "A", eg: 1, boxId: "SR_1_43", tags: ["swing"] },
+      { id: "SR_1_44", code: "I-44", name: "前方かかえ込み2回宙返り懸垂(ヤマワキ)", diff: "B", eg: 1, boxId: "SR_1_44", tags: ["swing", "yamawaki_jonasson"] },
+      { id: "SR_1_45", code: "I-45", name: "前方屈身(伸身)2回宙返り懸垂(ジョナサン)", diff: "C", eg: 1, boxId: "SR_1_45", tags: ["swing", "yamawaki_jonasson"] },
+      { id: "SR_1_49", code: "I-49", name: "け上がり支持", diff: "A", eg: 1, boxId: "SR_1_49", tags: ["swing"] },
+      { id: "SR_1_55", code: "I-55", name: "後方屈腕け上がり支持", diff: "A", eg: 1, boxId: "SR_1_55", tags: ["swing"] },
+      { id: "SR_1_56", code: "I-56", name: "後方伸腕け上がり支持", diff: "B", eg: 1, boxId: "SR_1_56", tags: ["swing"] },
+      { id: "SR_1_61", code: "I-61", name: "支持前振り出し懸垂後ろ振り", diff: "A", eg: 1, boxId: "SR_1_61", tags: ["swing"] },
+      { id: "SR_1_63", code: "I-63", name: "支持後ろ振り前方屈身宙返り支持", diff: "C", eg: 1, boxId: "SR_1_63", tags: ["swing"] },
+      { id: "SR_1_67", code: "I-67", name: "屈腕屈身(伸身)逆上がり支持・十字懸垂から屈腕屈身(伸身)逆上がり支持", diff: "A", eg: 1, boxId: "SR_1_67", tags: ["swing"] },
+      { id: "SR_1_74", code: "I-74", name: "後方屈腕け上がり倒立(2秒)・後方屈腕伸身支持回転倒立(2秒)", diff: "B", eg: 1, boxId: "SR_1_74", tags: ["swing", "swing_hdst"] },
+      { id: "SR_1_75", code: "I-75", name: "後方車輪倒立(2秒)・ほん転逆上がり倒立(2秒)", diff: "C", eg: 1, boxId: "SR_1_75", hsDiff: "C", hsNote: "高校:屈腕もC認定", tags: ["swing", "swing_hdst"] },
+      { id: "SR_1_81", code: "I-81", name: "前方車輪倒立(2秒)・後ろ振り上がり倒立(2秒)", diff: "C", eg: 1, boxId: "SR_1_81", hsDiff: "C", hsNote: "高校:屈腕もC認定", tags: ["swing", "swing_hdst", "bwd_uprise_hdst"] },
+      { id: "SR_1_86", code: "I-86", name: "支持後ろ振り倒立(2秒)", diff: "B", eg: 1, boxId: "SR_1_86", tags: ["swing", "swing_hdst"] },
+      { id: "SR_1_87", code: "I-87", name: "ホンマ支持後ろ振り倒立(2秒)", diff: "C", eg: 1, boxId: "SR_1_87", tags: ["swing", "swing_hdst"] },
+      { id: "SR_1_88", code: "I-88", name: "伸身ホンマ支持後ろ振り倒立(2秒)", diff: "D", eg: 1, boxId: "SR_1_88", tags: ["swing", "swing_hdst"] },
+      // EG II: 力技・静止技
+      { id: "SR_2_1", code: "II-1", name: "脚前挙支持(2秒)・開脚前挙支持(2秒)", diff: "A", eg: 2, boxId: "SR_2_1", holdPose: "L_SIT", tags: ["strength"] },
+      { id: "SR_2_2", code: "II-2", name: "脚上挙支持(2秒)", diff: "B", eg: 2, boxId: "SR_2_2", holdPose: "V_SIT", tags: ["strength"] },
+      { id: "SR_2_4", code: "II-4", name: "十字倒立(2秒)", diff: "D", eg: 2, boxId: "SR_2_4", holdPose: "INV_CROSS", tags: ["strength"] },
+      { id: "SR_2_7", code: "II-7", name: "背面水平懸垂(2秒)", diff: "A", eg: 2, boxId: "SR_2_7", holdPose: "BACK_LEVER", tags: ["strength"] },
+      { id: "SR_2_9", code: "II-9", name: "水平支持(2秒)", diff: "C", eg: 2, boxId: "SR_2_9", holdPose: "PLANCHE", tags: ["strength"] },
+      { id: "SR_2_10", code: "II-10", name: "中水平支持(2秒)(ヒロンデル)", diff: "D", eg: 2, boxId: "SR_2_10", holdPose: "SWALLOW", tags: ["strength"] },
+      { id: "SR_2_11", code: "II-11", name: "上向き中水平支持(2秒)", diff: "E", eg: 2, boxId: "SR_2_11", holdPose: "INV_SWALLOW", tags: ["strength"] },
+      { id: "SR_2_13", code: "II-13", name: "正面水平懸垂(2秒)", diff: "A", eg: 2, boxId: "SR_2_13", holdPose: "FRONT_LEVER", tags: ["strength"] },
+      { id: "SR_2_15", code: "II-15", name: "十字懸垂(2秒)・脚前挙十字懸垂(2秒)・脚上挙十字懸垂(2秒)", diff: "C", eg: 2, boxId: "SR_2_15", holdPose: "CROSS", tags: ["strength"] },
+      { id: "SR_2_19", code: "II-19", name: "開脚水平支持(2秒)", diff: "A", eg: 2, boxId: "SR_2_19", holdPose: "STRAD_PLANCHE", tags: ["strength"] },
+      { id: "SR_2_22", code: "II-22", name: "脚上挙十字懸垂から引き上げ脚上挙支持(2秒)(ツカハラ3)", diff: "D", eg: 2, boxId: "SR_2_22", holdPose: "V_SIT", tags: ["strength"] },
+      { id: "SR_2_23", code: "II-23", name: "懸垂から伸腕で引き上げ脚上挙十字懸垂(2秒)(コラック)", diff: "E", eg: 2, boxId: "SR_2_23", holdPose: "CROSS", tags: ["strength"] },
+      { id: "SR_2_25", code: "II-25", name: "屈腕屈身(開脚)力倒立(2秒)", diff: "A", eg: 2, boxId: "SR_2_25", hsDiff: "A", hsNote: "高校:屈腕力肩倒立もA", tags: ["strength"] },
+      { id: "SR_2_26", code: "II-26", name: "屈腕伸身力倒立(2秒)・伸腕屈身(開脚)力倒立(2秒)・開脚水平から伸腕伸身力倒立(2秒)", diff: "B", eg: 2, boxId: "SR_2_26", tags: ["strength"] },
+      { id: "SR_2_27", code: "II-27", name: "支持(水平支持)から伸腕伸身力倒立(2秒)", diff: "C", eg: 2, boxId: "SR_2_27", tags: ["strength"] },
+      { id: "SR_2_28", code: "II-28", name: "中水平支持から伸腕伸身力倒立(2秒)", diff: "D", eg: 2, boxId: "SR_2_28", tags: ["strength"] },
+      { id: "SR_2_31", code: "II-31", name: "ゆっくりと前方屈腕屈身支持回転", diff: "A", eg: 2, boxId: "SR_2_31", tags: ["strength"] },
+      { id: "SR_2_32", code: "II-32", name: "ゆっくりと前方屈腕伸身支持回転", diff: "B", eg: 2, boxId: "SR_2_32", tags: ["strength"] },
+      { id: "SR_2_38", code: "II-38", name: "ゆっくりと伸腕伸身逆上がり脚前挙支持(2秒)", diff: "B", eg: 2, boxId: "SR_2_38", holdPose: "L_SIT", tags: ["strength"] },
+      { id: "SR_2_39", code: "II-39", name: "ゆっくりと前方伸腕伸身支持回転(脚前挙)十字懸垂(2秒)", diff: "C", eg: 2, boxId: "SR_2_39", holdPose: "CROSS", tags: ["strength"] },
+      { id: "SR_2_50", code: "II-50", name: "屈腕引き上げ背面水平懸垂(2秒)", diff: "B", eg: 2, boxId: "SR_2_50", holdPose: "BACK_LEVER", tags: ["strength"] },
+      { id: "SR_2_51", code: "II-51", name: "伸腕引き上げ背面水平懸垂(2秒)", diff: "C", eg: 2, boxId: "SR_2_51", holdPose: "BACK_LEVER", tags: ["strength"] },
+      { id: "SR_2_52", code: "II-52", name: "伸身逆上がり(脚前挙)十字懸垂(2秒)・伸身逆上がり脚上挙十字懸垂(2秒)(アザリアン)(タイ)", diff: "D", eg: 2, boxId: "SR_2_52", holdPose: "CROSS", tags: ["strength"] },
+      { id: "SR_2_56", code: "II-56", name: "(脚前挙)十字懸垂から背面水平懸垂(2秒)", diff: "B", eg: 2, boxId: "SR_2_56", holdPose: "BACK_LEVER", tags: ["strength"] },
+      { id: "SR_2_57", code: "II-57", name: "懸垂から引き上げ脚前挙支持(2秒)", diff: "C", eg: 2, boxId: "SR_2_57", holdPose: "L_SIT", tags: ["strength"] },
+      { id: "SR_2_58", code: "II-58", name: "背面水平懸垂経過(脚前挙/脚上挙)十字懸垂(2秒)(ナカヤマ)(グ・キュウ・チャン)", diff: "D", eg: 2, boxId: "SR_2_58", holdPose: "CROSS", tags: ["strength"] },
+      { id: "SR_2_60", code: "II-60", name: "背面水平懸垂経過伸腕伸身引き上げ上向き中水平支持(2秒)(ザフラン)", diff: "F", eg: 2, boxId: "SR_2_60", holdPose: "INV_SWALLOW", tags: ["strength"] },
+      { id: "SR_2_62", code: "II-62", name: "倒立から中水平を経過して背面水平懸垂(2秒)", diff: "B", eg: 2, boxId: "SR_2_62", holdPose: "BACK_LEVER", tags: ["strength"] },
+      { id: "SR_2_63", code: "II-63", name: "支持(十字懸垂)からゆっくり下ろして懸垂経過、伸腕引き上げ十字懸垂(2秒)(リー・シャオシュン)", diff: "C", eg: 2, boxId: "SR_2_63", holdPose: "CROSS", tags: ["strength"] },
+      { id: "SR_2_64", code: "II-64", name: "懸垂から伸腕で引き上げ(脚前挙)十字懸垂(2秒)", diff: "D", eg: 2, boxId: "SR_2_64", holdPose: "CROSS", tags: ["strength"] },
+      { id: "SR_2_65", code: "II-65", name: "水平支持からゆっくり下ろして背面水平懸垂経過引き上げ(中)水平支持(2秒)・中水平支持からゆっくり下ろして背面水平経過引き上げ水平支持(2秒)(バンゲルダー)", diff: "E", eg: 2, boxId: "SR_2_65", holdPose: "PLANCHE", tags: ["strength"] },
+      { id: "SR_2_66", code: "II-66", name: "懸垂から伸腕で引き上げ上向き中水平支持(2秒)(タロック2)", diff: "G", eg: 2, boxId: "SR_2_66", holdPose: "INV_SWALLOW", tags: ["strength"] },
+      { id: "SR_2_68", code: "II-68", name: "倒立からゆっくり十字倒立経過逆懸垂", diff: "B", eg: 2, boxId: "SR_2_68", tags: ["strength"] },
+      { id: "SR_2_70", code: "II-70", name: "中水平支持から押し上げ水平支持(2秒)", diff: "D", eg: 2, boxId: "SR_2_70", holdPose: "PLANCHE", tags: ["strength"] },
+      { id: "SR_2_71", code: "II-71", name: "中水平支持からゆっくり背面水平懸垂経過中水平支持(2秒)", diff: "E", eg: 2, boxId: "SR_2_71", holdPose: "SWALLOW", tags: ["strength"] },
+      { id: "SR_2_72", code: "II-72", name: "背面水平懸垂から引き上げ中水平(水平)支持(2秒)(ザネッティ)", diff: "F", eg: 2, boxId: "SR_2_72", holdPose: "SWALLOW", tags: ["strength"] },
+      { id: "SR_2_75", code: "II-75", name: "(脚前挙)十字懸垂から引き上げ脚前挙支持(2秒)", diff: "C", eg: 2, boxId: "SR_2_75", holdPose: "L_SIT", tags: ["strength"] },
+      { id: "SR_2_77", code: "II-77", name: "脚前挙十字懸垂から伸腕屈身(伸身)力十字倒立(2秒)", diff: "E", eg: 2, boxId: "SR_2_77", holdPose: "INV_CROSS", tags: ["strength"] },
+      { id: "SR_2_78", code: "II-78", name: "十字懸垂から伸腕伸身力十字倒立(2秒)", diff: "F", eg: 2, boxId: "SR_2_78", holdPose: "INV_CROSS", tags: ["strength"] },
+      { id: "SR_2_84", code: "II-84", name: "中水平支持から伸腕伸身力十字倒立(2秒)", diff: "F", eg: 2, boxId: "SR_2_84", holdPose: "INV_CROSS", tags: ["strength"] },
+      { id: "SR_2_88", code: "II-88", name: "十字懸垂から引き上げ水平支持(2秒)", diff: "D", eg: 2, boxId: "SR_2_88", holdPose: "PLANCHE", tags: ["strength"] },
+      { id: "SR_2_89", code: "II-89", name: "十字懸垂から伸腕伸身中水平支持(2秒)", diff: "E", eg: 2, boxId: "SR_2_89", holdPose: "SWALLOW", tags: ["strength"] },
+      { id: "SR_2_90", code: "II-90", name: "背面水平懸垂経過伸身引き上げ十字倒立(2秒)(カルモナ)", diff: "G", eg: 2, boxId: "SR_2_90", holdPose: "INV_CROSS", tags: ["strength"] },
+      { id: "SR_2_94", code: "II-94", name: "十字倒立からゆっくり下ろして逆懸垂経過伸腕伸身逆上がり(脚上挙)十字懸垂(2秒)(ボロビオフ/ゾウ)", diff: "D", eg: 2, boxId: "SR_2_94", holdPose: "CROSS", tags: ["strength"] },
+      { id: "SR_2_95", code: "II-95", name: "十字倒立からゆっくり下ろして逆懸垂経過伸腕伸身逆上がり(中)水平支持(2秒)(ヨブチェフ)", diff: "E", eg: 2, boxId: "SR_2_95", holdPose: "PLANCHE", tags: ["strength"] },
+      { id: "SR_2_101", code: "II-101", name: "ゆっくりと後方伸腕伸身逆上がり水平支持(2秒)(ヤン・ミンヨン)", diff: "E", eg: 2, boxId: "SR_2_101", holdPose: "PLANCHE", tags: ["strength"] },
+      { id: "SR_2_107", code: "II-107", name: "ゆっくりと後方伸腕伸身逆上がり中水平支持(2秒)", diff: "E", eg: 2, boxId: "SR_2_107", holdPose: "SWALLOW", tags: ["strength"] },
+      { id: "SR_2_108", code: "II-108", name: "ゆっくりと後方伸腕伸身逆上がり十字倒立(2秒)(シーモノフ)", diff: "F", eg: 2, boxId: "SR_2_108", holdPose: "INV_CROSS", tags: ["strength"] },
+      { id: "SR_2_118", code: "II-118", name: "ゆっくりと前方伸腕伸身支持回転十字懸垂経過水平支持(2秒)(グ・キュウ・チャン2)", diff: "D", eg: 2, boxId: "SR_2_118", holdPose: "PLANCHE", tags: ["strength"] },
+      { id: "SR_2_119", code: "II-119", name: "ゆっくりと伸身で前に回り十字懸垂経過十字倒立(2秒)(ウィン)", diff: "E", eg: 2, boxId: "SR_2_119", holdPose: "INV_CROSS", tags: ["strength"] },
+      { id: "SR_2_120", code: "II-120", name: "伸身逆上がり十字懸垂経過上向き中水平支持(2秒)(タロック)", diff: "F", eg: 2, boxId: "SR_2_120", holdPose: "INV_SWALLOW", tags: ["strength"] },
+      { id: "SR_2_124", code: "II-124", name: "ゆっくりと伸身で前に回り(脚前挙)十字懸垂(2秒)(ダフチャン)", diff: "D", eg: 2, boxId: "SR_2_124", holdPose: "CROSS", tags: ["strength"] },
+      { id: "SR_2_125", code: "II-125", name: "ゆっくりと伸身で前に回り十字懸垂経過中水平支持(2秒)(ファム2)", diff: "E", eg: 2, boxId: "SR_2_125", holdPose: "SWALLOW", tags: ["strength"] },
+      { id: "SR_2_130", code: "II-130", name: "懸垂から伸腕伸身力倒立(2秒)(チンゴラーニ)", diff: "D", eg: 2, boxId: "SR_2_130", tags: ["strength"] },
+      { id: "SR_2_132", code: "II-132", name: "懸垂から伸腕伸身中水平支持(2秒)(バランディン1)", diff: "F", eg: 2, boxId: "SR_2_132", holdPose: "SWALLOW", tags: ["strength"] },
+      { id: "SR_2_137", code: "II-137", name: "懸垂から伸腕伸身水平支持(2秒)(バランディン3)", diff: "E", eg: 2, boxId: "SR_2_137", holdPose: "PLANCHE", tags: ["strength"] },
+      { id: "SR_2_138", code: "II-138", name: "懸垂から伸腕伸身十字倒立(2秒)(バランディン2)", diff: "G", eg: 2, boxId: "SR_2_138", holdPose: "INV_CROSS", tags: ["strength"] },
+      // EG III: 振動からの力静止技
+      { id: "SR_3_2", code: "III-2", name: "前振り上がり脚前挙支持(2秒)", diff: "B", eg: 3, boxId: "SR_3_2", holdPose: "L_SIT", tags: ["swing_strength"] },
+      { id: "SR_3_3", code: "III-3", name: "前振り上がり脚上挙支持(2秒)", diff: "C", eg: 3, boxId: "SR_3_3", holdPose: "V_SIT", tags: ["swing_strength"] },
+      { id: "SR_3_8", code: "III-8", name: "け上がり脚前挙支持(2秒)", diff: "B", eg: 3, boxId: "SR_3_8", holdPose: "L_SIT", tags: ["swing_strength"] },
+      { id: "SR_3_9", code: "III-9", name: "け上がり脚上挙支持(2秒)", diff: "C", eg: 3, boxId: "SR_3_9", holdPose: "V_SIT", tags: ["swing_strength"] },
+      { id: "SR_3_14", code: "III-14", name: "ホンマ脚前挙支持(2秒)", diff: "B", eg: 3, boxId: "SR_3_14", holdPose: "L_SIT", tags: ["swing_strength"] },
+      { id: "SR_3_15", code: "III-15", name: "ホンマ脚上挙支持(2秒)(グラシア)", diff: "C", eg: 3, boxId: "SR_3_15", holdPose: "V_SIT", tags: ["swing_strength"] },
+      { id: "SR_3_16", code: "III-16", name: "(伸身)ホンマ(脚前挙)十字懸垂(2秒)", diff: "D", eg: 3, boxId: "SR_3_16", holdPose: "CROSS", tags: ["swing_strength"] },
+      { id: "SR_3_17", code: "III-17", name: "ホンマ脚上挙十字懸垂(2秒)(タナカ)", diff: "E", eg: 3, boxId: "SR_3_17", holdPose: "CROSS", tags: ["swing_strength"] },
+      { id: "SR_3_22", code: "III-22", name: "支持後ろ振り前方屈身宙返り直接(脚前挙)十字懸垂(2秒)", diff: "D", eg: 3, boxId: "SR_3_22", holdPose: "CROSS", tags: ["swing_strength"] },
+      { id: "SR_3_27", code: "III-27", name: "前振り上がり(脚前挙)十字懸垂(2秒)", diff: "C", eg: 3, boxId: "SR_3_27", holdPose: "CROSS", tags: ["swing_strength"] },
+      { id: "SR_3_33", code: "III-33", name: "後ろ振り上がり(脚前挙)十字懸垂(2秒)", diff: "C", eg: 3, boxId: "SR_3_33", holdPose: "CROSS", tags: ["swing_strength"] },
+      { id: "SR_3_39", code: "III-39", name: "け上がり(脚前挙)十字懸垂(2秒)", diff: "C", eg: 3, boxId: "SR_3_39", holdPose: "CROSS", tags: ["swing_strength"] },
+      { id: "SR_3_40", code: "III-40", name: "け上がり脚上挙十字懸垂(2秒)(モリナリ)", diff: "D", eg: 3, boxId: "SR_3_40", holdPose: "CROSS", tags: ["swing_strength"] },
+      { id: "SR_3_42", code: "III-42", name: "け上がり上向き中水平支持(2秒)", diff: "F", eg: 3, boxId: "SR_3_42", holdPose: "INV_SWALLOW", tags: ["swing_strength"] },
+      { id: "SR_3_45", code: "III-45", name: "後方け上がり(脚前挙)十字懸垂(2秒)", diff: "C", eg: 3, boxId: "SR_3_45", holdPose: "CROSS", tags: ["swing_strength"] },
+      { id: "SR_3_46", code: "III-46", name: "後方け上がり水平支持(2秒)", diff: "D", eg: 3, boxId: "SR_3_46", holdPose: "PLANCHE", tags: ["swing_strength"] },
+      { id: "SR_3_47", code: "III-47", name: "後方け上がり中水平支持(2秒)", diff: "E", eg: 3, boxId: "SR_3_47", holdPose: "SWALLOW", tags: ["swing_strength"] },
+      { id: "SR_3_50", code: "III-50", name: "ほん転逆上がり、脚を腕の上に乗せた開脚前挙支持(2秒)(デルチェフ)", diff: "B", eg: 3, boxId: "SR_3_50", holdPose: "L_SIT", tags: ["swing_strength"] },
+      { id: "SR_3_53", code: "III-53", name: "後方け上がり十字倒立(2秒)", diff: "E", eg: 3, boxId: "SR_3_53", holdPose: "INV_CROSS", tags: ["swing_strength"] },
+      { id: "SR_3_56", code: "III-56", name: "ほん転逆上がり開脚水平支持(2秒)", diff: "B", eg: 3, boxId: "SR_3_56", holdPose: "STRAD_PLANCHE", tags: ["swing_strength"] },
+      { id: "SR_3_57", code: "III-57", name: "ほん転逆上がり(脚前挙)十字懸垂(2秒)", diff: "C", eg: 3, boxId: "SR_3_57", holdPose: "CROSS", tags: ["swing_strength"] },
+      { id: "SR_3_58", code: "III-58", name: "ほん転逆上がり水平支持(2秒)", diff: "D", eg: 3, boxId: "SR_3_58", holdPose: "PLANCHE", tags: ["swing_strength"] },
+      { id: "SR_3_59", code: "III-59", name: "ほん転逆上がり中水平支持(2秒)", diff: "E", eg: 3, boxId: "SR_3_59", holdPose: "SWALLOW", tags: ["swing_strength"] },
+      { id: "SR_3_60", code: "III-60", name: "前振り上がり上向き中水平支持(2秒)(ロドリゲス)", diff: "F", eg: 3, boxId: "SR_3_60", holdPose: "INV_SWALLOW", tags: ["swing_strength"] },
+      { id: "SR_3_65", code: "III-65", name: "ほん転逆上がり十字倒立(2秒)", diff: "E", eg: 3, boxId: "SR_3_65", holdPose: "INV_CROSS", tags: ["swing_strength"] },
+      { id: "SR_3_68", code: "III-68", name: "後ろ振り上がり開脚水平支持(2秒)", diff: "B", eg: 3, boxId: "SR_3_68", holdPose: "STRAD_PLANCHE", tags: ["swing_strength"] },
+      { id: "SR_3_70", code: "III-70", name: "後ろ振り上がり水平支持(2秒)", diff: "D", eg: 3, boxId: "SR_3_70", holdPose: "PLANCHE", tags: ["swing_strength"] },
+      { id: "SR_3_71", code: "III-71", name: "後ろ振り上がり中水平支持(2秒)", diff: "E", eg: 3, boxId: "SR_3_71", holdPose: "SWALLOW", tags: ["swing_strength"] },
+      { id: "SR_3_77", code: "III-77", name: "後ろ振り上がり十字倒立(2秒)", diff: "E", eg: 3, boxId: "SR_3_77", holdPose: "INV_CROSS", tags: ["swing_strength"] },
+      { id: "SR_3_82", code: "III-82", name: "伸身逆上がり水平支持(2秒)", diff: "D", eg: 3, boxId: "SR_3_82", holdPose: "PLANCHE", tags: ["swing_strength"] },
+      // EG IV: 終末技
+      { id: "SR_4_1", code: "IV-1", name: "前方屈身(伸身)宙返り(ひねり)下り", diff: "A", eg: 4, boxId: "SR_4_1", isDismount: true, tags: ["dismount"] },
+      { id: "SR_4_1_HS", code: "IV-1(高)", name: "前方かかえ込み宙返り下り [高校規則A認定]", diff: "A", eg: 4, boxId: "SR_4_1", hsNote: "高校特別A難度", hsOnly: true, isDismount: true, tags: ["dismount"] },
+      { id: "SR_4_2", code: "IV-2", name: "前方屈身(伸身)宙返り1回ひねり下り", diff: "B", eg: 4, boxId: "SR_4_2", isDismount: true, tags: ["dismount"] },
+      { id: "SR_4_3", code: "IV-3", name: "前方屈身(伸身)宙返り3/2ひねり下り", diff: "C", eg: 4, boxId: "SR_4_3", isDismount: true, tags: ["dismount"] },
+      { id: "SR_4_4", code: "IV-4", name: "前方屈身(伸身)宙返り2回ひねり下り", diff: "D", eg: 4, boxId: "SR_4_4", isDismount: true, tags: ["dismount"] },
+      { id: "SR_4_9", code: "IV-9", name: "前方かかえ込み2回宙返り(ひねり)下り", diff: "C", eg: 4, boxId: "SR_4_9", isDismount: true, tags: ["dismount"] },
+      { id: "SR_4_10", code: "IV-10", name: "前方かかえ込み2回宙返り3/2(1回)ひねり下り(フィッシャー)", diff: "D", eg: 4, boxId: "SR_4_10", isDismount: true, tags: ["dismount"] },
+      { id: "SR_4_16", code: "IV-16", name: "前方屈身2回宙返り(ひねり)下り(バラバノフ)", diff: "D", eg: 4, boxId: "SR_4_16", isDismount: true, tags: ["dismount"] },
+      { id: "SR_4_17", code: "IV-17", name: "前方屈身2回宙返り3/2(1回)ひねり下り", diff: "E", eg: 4, boxId: "SR_4_17", isDismount: true, tags: ["dismount"] },
+      { id: "SR_4_25", code: "IV-25", name: "後方屈身(伸身)宙返り(ひねり)下り", diff: "A", eg: 4, boxId: "SR_4_25", isDismount: true, tags: ["dismount"] },
+      { id: "SR_4_25_HS", code: "IV-25(高)", name: "後方かかえ込み宙返り下り [高校規則A認定]", diff: "A", eg: 4, boxId: "SR_4_25", hsNote: "高校特別A難度", hsOnly: true, isDismount: true, tags: ["dismount"] },
+      { id: "SR_4_26", code: "IV-26", name: "後方伸身宙返り1回ひねり下り", diff: "B", eg: 4, boxId: "SR_4_26", isDismount: true, tags: ["dismount"] },
+      { id: "SR_4_27", code: "IV-27", name: "後方伸身宙返り2回(3/2)ひねり下り", diff: "C", eg: 4, boxId: "SR_4_27", isDismount: true, tags: ["dismount"] },
+      { id: "SR_4_29", code: "IV-29", name: "後方伸身宙返り3回ひねり下り", diff: "E", eg: 4, boxId: "SR_4_29", isDismount: true, tags: ["dismount"] },
+      { id: "SR_4_32", code: "IV-32", name: "後方かかえ込み(屈身)2回宙返り下り", diff: "B", eg: 4, boxId: "SR_4_32", isDismount: true, tags: ["dismount"] },
+      { id: "SR_4_33", code: "IV-33", name: "後方伸身2回宙返り下り", diff: "C", eg: 4, boxId: "SR_4_33", isDismount: true, tags: ["dismount"] },
+      { id: "SR_4_36", code: "IV-36", name: "後方かかえ込み3回宙返り下り", diff: "G", eg: 4, boxId: "SR_4_36", isDismount: true, tags: ["dismount"] },
+      { id: "SR_4_42", code: "IV-42", name: "後方屈身3回宙返り下り(ウィッテンバーグ)", diff: "I", eg: 4, boxId: "SR_4_42", isDismount: true, tags: ["dismount"] },
+      { id: "SR_4_45", code: "IV-45", name: "後方かかえ込み2回宙返り1回(3/2)ひねり下り・後方かかえ込み2回宙返りひねり下り", diff: "C", eg: 4, boxId: "SR_4_45", isDismount: true, tags: ["dismount"] },
+      { id: "SR_4_47", code: "IV-47", name: "後方かかえ込み2回宙返り2回ひねり下り", diff: "E", eg: 4, boxId: "SR_4_47", isDismount: true, tags: ["dismount"] },
+      { id: "SR_4_48", code: "IV-48", name: "後方かかえ込み2回宙返り5/2ひねり下り(トゥーハ)", diff: "F", eg: 4, boxId: "SR_4_48", isDismount: true, tags: ["dismount"] },
+      { id: "SR_4_51", code: "IV-51", name: "後方伸身宙返り1回ひねり後方かかえ込み宙返り下り", diff: "C", eg: 4, boxId: "SR_4_51", isDismount: true, tags: ["dismount"] },
+      { id: "SR_4_52", code: "IV-52", name: "後方伸身2回宙返り1回(1/2)ひねり下り", diff: "D", eg: 4, boxId: "SR_4_52", isDismount: true, tags: ["dismount"] },
+      { id: "SR_4_54", code: "IV-54", name: "後方伸身2回宙返り2回(3/2)ひねり下り", diff: "F", eg: 4, boxId: "SR_4_54", isDismount: true, tags: ["dismount"] },
+    ],
+    PB: [
+      // EG I: 腕支持振動技
+      { id: "PB_1_1", code: "I-1", name: "前振り上がり", diff: "A", eg: 1, boxId: "PB_1_1", tags: [] },
+      { id: "PB_1_2", code: "I-2", name: "前振り上がり開脚抜き倒立", diff: "B", eg: 1, boxId: "PB_1_2", tags: ["uprise_hdst"] },
+      { id: "PB_1_3", code: "I-3", name: "前振り上がり開脚抜き懸垂(ムンテアン)", diff: "C", eg: 1, boxId: "PB_1_3", tags: [] },
+      { id: "PB_1_5", code: "I-5", name: "前振り上がりひねり倒立", diff: "E", eg: 1, boxId: "PB_1_5", tags: ["uprise_hdst"] },
+      { id: "PB_1_6", code: "I-6", name: "前振り上がり3/4(1/4)ひねり単棒倒立*単棒横向きけ上がり系の技に繋げた場合", diff: "F", eg: 1, boxId: "PB_1_6", tags: ["uprise_hdst", "one_rail_hdst"] },
+      { id: "PB_1_7", code: "I-7", name: "前振り上がり1/4ひねり単棒横向き懸垂", diff: "A", eg: 1, boxId: "PB_1_7", tags: [] },
+      { id: "PB_1_8", code: "I-8", name: "ほん転ひねり腕支持・前振り上がりカトウ(ワタナベ)", diff: "B", eg: 1, boxId: "PB_1_8", tags: [] },
+      { id: "PB_1_11", code: "I-11", name: "ソラキディス腕支持", diff: "E", eg: 1, boxId: "PB_1_11", tags: [] },
+      { id: "PB_1_12", code: "I-12", name: "前振り上がり片腕支持3/4ひねり単棒横向き倒立経過、軸手を換えて片腕支持3/4ひねり支持(ソラキディス)", diff: "G", eg: 1, boxId: "PB_1_12", tags: ["uprise_hdst"] },
+      { id: "PB_1_14", code: "I-14", name: "ほん転倒立", diff: "B", eg: 1, boxId: "PB_1_14", tags: ["uprise_hdst"] },
+      { id: "PB_1_15", code: "I-15", name: "ほん転1/4ひねり単棒横向き倒立(コフトゥン)", diff: "C", eg: 1, boxId: "PB_1_15", tags: ["uprise_hdst"] },
+      { id: "PB_1_17", code: "I-17", name: "前振り上がり片腕支持1回ひねり倒立(リチャード)", diff: "E", eg: 1, boxId: "PB_1_17", tags: ["uprise_hdst"] },
+      { id: "PB_1_18", code: "I-18", name: "前振り上がり片腕支持5/4ひねり単棒横向き倒立経過、1/4ひねり倒立(ソラキディス2)", diff: "F", eg: 1, boxId: "PB_1_18", tags: ["uprise_hdst"] },
+      { id: "PB_1_20", code: "I-20", name: "ほん転開脚入れ腕支持", diff: "B", eg: 1, boxId: "PB_1_20", tags: [] },
+      { id: "PB_1_21", code: "I-21", name: "ほん転開脚入れ支持", diff: "C", eg: 1, boxId: "PB_1_21", tags: [] },
+      { id: "PB_1_24", code: "I-24", name: "前振り上がり後方かかえ込み2回宙返り腕支持(ドミトリエンコ)", diff: "F", eg: 1, boxId: "PB_1_24", junior: true, tags: [] },
+      { id: "PB_1_30", code: "I-30", name: "前振り上がり後方屈身2回宙返り腕支持(リー・シャオペン)", diff: "G", eg: 1, boxId: "PB_1_30", junior: true, tags: [] },
+      { id: "PB_1_34", code: "I-34", name: "前振り上がり後方かかえ込み宙返りひねり腕支持(ハラダ)", diff: "D", eg: 1, boxId: "PB_1_34", tags: [] },
+      { id: "PB_1_35", code: "I-35", name: "前振り上がり後方かかえ込み宙返りひねり懸垂(ダルトン)", diff: "E", eg: 1, boxId: "PB_1_35", tags: [] },
+      { id: "PB_1_38", code: "I-38", name: "後ろ振り上がり(ひねり)倒立", diff: "B", eg: 1, boxId: "PB_1_38", tags: [] },
+      { id: "PB_1_40", code: "I-40", name: "後ろ振り上がりとびひねり倒立", diff: "D", eg: 1, boxId: "PB_1_40", tags: [] },
+      { id: "PB_1_41", code: "I-41", name: "後ろ振り上がりとび3/4ひねり単棒横向き倒立", diff: "E", eg: 1, boxId: "PB_1_41", tags: [] },
+      { id: "PB_1_44", code: "I-44", name: "後ろ振り上がりひねり開脚抜き腕支持", diff: "B", eg: 1, boxId: "PB_1_44", tags: [] },
+      { id: "PB_1_45", code: "I-45", name: "後ろ振り上がりひねり開脚抜き支持", diff: "C", eg: 1, boxId: "PB_1_45", tags: [] },
+      { id: "PB_1_50", code: "I-50", name: "後ろ振り上がりひねり支持", diff: "B", eg: 1, boxId: "PB_1_50", tags: [] },
+      { id: "PB_1_51", code: "I-51", name: "後ろ振り上がり前方かかえ込み(屈身)宙返り腕支持(ヤマワキ)", diff: "C", eg: 1, boxId: "PB_1_51", junior: true, tags: [] },
+      { id: "PB_1_52", code: "I-52", name: "後ろ振り上がり前方屈身(伸身)宙返り支持", diff: "D", eg: 1, boxId: "PB_1_52", tags: [] },
+      { id: "PB_1_54", code: "I-54", name: "後ろ振り上がり前方かかえ込み2回宙返り腕支持", diff: "F", eg: 1, boxId: "PB_1_54", junior: true, tags: [] },
+      { id: "PB_1_59", code: "I-59", name: "後ろ振り上がり前方宙返り開脚抜き腕支持(パクニック)", diff: "E", eg: 1, boxId: "PB_1_59", junior: true, tags: [] },
+      { id: "PB_1_60", code: "I-60", name: "後ろ振り上がり前方宙返り開脚抜き懸垂(パクニック2)", diff: "F", eg: 1, boxId: "PB_1_60", tags: [] },
+      { id: "PB_1_61", code: "I-61", name: "後ろ振り上がり開脚入れ屈腕支持", diff: "A", eg: 1, boxId: "PB_1_61", tags: [] },
+      { id: "PB_1_62", code: "I-62", name: "後ろ振り上がり開脚入れ伸腕支持", diff: "B", eg: 1, boxId: "PB_1_62", tags: [] },
+      // EG II: 両棒での支持技
+      { id: "PB_2_1", code: "II-1", name: "後ろ振り倒立", diff: "A", eg: 2, boxId: "PB_2_1", tags: [] },
+      { id: "PB_2_2", code: "II-2", name: "屈腕前振り上向きとび転向(カトウ)", diff: "B", eg: 2, boxId: "PB_2_2", tags: [] },
+      { id: "PB_2_3", code: "II-3", name: "前振りひねり(単棒)倒立", diff: "C", eg: 2, boxId: "PB_2_3", hsNote: "高校:45°超逸脱もC", tags: [] },
+      { id: "PB_2_4", code: "II-4", name: "前振り(後方棒上宙返り)1/4ひねり単棒倒立・前振り3/4ひねりとび(軸手と反対側の)単棒横向き倒立(ビロゼルチェフ/ピータース)(ディミック)", diff: "D", eg: 2, boxId: "PB_2_4", tags: [] },
+      { id: "PB_2_7", code: "II-7", name: "脚前挙支持(2秒)・単棒横向き脚前挙支持(2秒)", diff: "A", eg: 2, boxId: "PB_2_7", tags: [] },
+      { id: "PB_2_8", code: "II-8", name: "屈腕伸身力倒立(2秒)・伸腕屈身(開脚)力倒立(2秒)", diff: "B", eg: 2, boxId: "PB_2_8", tags: [] },
+      { id: "PB_2_9", code: "II-9", name: "ディアミドフひねり腕支持(サラザール)", diff: "C", eg: 2, boxId: "PB_2_9", tags: [] },
+      { id: "PB_2_10", code: "II-10", name: "前振り片腕支持3/4ひねり単棒横向き倒立経過背面とび懸垂(デフレタス)", diff: "D", eg: 2, boxId: "PB_2_10", tags: [] },
+      { id: "PB_2_13", code: "II-13", name: "前振り開脚抜き支持", diff: "A", eg: 2, boxId: "PB_2_13", tags: [] },
+      { id: "PB_2_14", code: "II-14", name: "前振り開脚抜き倒立", diff: "B", eg: 2, boxId: "PB_2_14", tags: [] },
+      { id: "PB_2_15", code: "II-15", name: "前振り開脚抜き懸垂(バボス)", diff: "C", eg: 2, boxId: "PB_2_15", tags: [] },
+      { id: "PB_2_19", code: "II-19", name: "後ろ振り開脚入れ支持(脚前挙支持:2秒)", diff: "A", eg: 2, boxId: "PB_2_19", tags: [] },
+      { id: "PB_2_27", code: "II-27", name: "前振り片腕支持1回ひねり倒立(ディアミドフ)", diff: "C", eg: 2, boxId: "PB_2_27", tags: [] },
+      { id: "PB_2_28", code: "II-28", name: "ディアミドフ(1/4)ひねり", diff: "D", eg: 2, boxId: "PB_2_28", tags: [] },
+      { id: "PB_2_32", code: "II-32", name: "前振り1回ひねり腕支持(カルミニッチ)", diff: "B", eg: 2, boxId: "PB_2_32", tags: [] },
+      { id: "PB_2_33", code: "II-33", name: "マクーツ腕支持・前振り片腕支持3/4ひねり単棒倒立経過同軸手で3/4ひねり支持", diff: "C", eg: 2, boxId: "PB_2_33", tags: [] },
+      { id: "PB_2_34", code: "II-34", name: "ゾンダーランド腕支持", diff: "D", eg: 2, boxId: "PB_2_34", tags: [] },
+      { id: "PB_2_35", code: "II-35", name: "前振り片腕支持3/4ひねり単棒倒立経過、軸手を換えて3/4ひねり支持(マクーツ)", diff: "E", eg: 2, boxId: "PB_2_35", tags: [] },
+      { id: "PB_2_36", code: "II-36", name: "前振り片腕支持5/4ひねり単棒倒立経過、軸手を換えて片腕支持5/4ひねり支持(ゾンダーランド)", diff: "F", eg: 2, boxId: "PB_2_36", tags: [] },
+      { id: "PB_2_38", code: "II-38", name: "前振り倒立肩転位支持(カルバロ)", diff: "B", eg: 2, boxId: "PB_2_38", tags: [] },
+      { id: "PB_2_39", code: "II-39", name: "後方棒上宙返り(単棒)倒立", diff: "C", eg: 2, boxId: "PB_2_39", tags: [] },
+      { id: "PB_2_40", code: "II-40", name: "後方棒上宙返り開脚入れ支持", diff: "D", eg: 2, boxId: "PB_2_40", tags: [] },
+      { id: "PB_2_45", code: "II-45", name: "後方棒上宙返りひねり腕支持(ツミロビッチ)", diff: "C", eg: 2, boxId: "PB_2_45", junior: true, tags: [] },
+      { id: "PB_2_46", code: "II-46", name: "後方棒上宙返り単棒倒立*ヒーリー系の技へつなげた場合(ルンプティス)", diff: "D", eg: 2, boxId: "PB_2_46", tags: ["one_rail_hdst"] },
+      { id: "PB_2_47", code: "II-47", name: "後方棒上かかえ込み2回宙返り腕支持(モリスエ)", diff: "E", eg: 2, boxId: "PB_2_47", junior: true, tags: [] },
+      { id: "PB_2_48", code: "II-48", name: "後方棒上屈身2回宙返り腕支持(ファン・リーピン)", diff: "F", eg: 2, boxId: "PB_2_48", junior: true, tags: [] },
+      { id: "PB_2_52", code: "II-52", name: "後方棒上かかえ込み宙返りひねり腕支持((ススアアレレスス))", diff: "D", eg: 2, boxId: "PB_2_52", junior: true, tags: [] },
+      { id: "PB_2_54", code: "II-54", name: "後方棒上2回宙返りひねり腕支持(クアビタ)", diff: "G", eg: 2, boxId: "PB_2_54", junior: true, tags: [] },
+      { id: "PB_2_56", code: "II-56", name: "倒立1/4ひねり直ちに片腕支持3/4ひねり支持", diff: "B", eg: 2, boxId: "PB_2_56", tags: [] },
+      { id: "PB_2_57", code: "II-57", name: "倒立3/4ひねり直ちに片腕支持3/4ひねり支持(ブランドストローム)", diff: "C", eg: 2, boxId: "PB_2_57", tags: [] },
+      { id: "PB_2_62", code: "II-62", name: "後ろ振りひねり支持", diff: "B", eg: 2, boxId: "PB_2_62", tags: [] },
+      { id: "PB_2_63", code: "II-63", name: "後ろ振り倒立経過ひねり支持(ノビコフ)", diff: "C", eg: 2, boxId: "PB_2_63", tags: [] },
+      { id: "PB_2_69", code: "II-69", name: "後ろ振りひねり開脚抜き支持", diff: "C", eg: 2, boxId: "PB_2_69", tags: [] },
+      { id: "PB_2_73", code: "II-73", name: "(単棒)倒立からヒーリー腕支持", diff: "A", eg: 2, boxId: "PB_2_73", tags: ["healy"] },
+      { id: "PB_2_74", code: "II-74", name: "単棒倒立になる振動技(B難度以上)からヒーリー腕支持", diff: "B", eg: 2, boxId: "PB_2_74", tags: ["healy"] },
+      { id: "PB_2_75", code: "II-75", name: "(単棒)倒立から片腕支持1回ひねり支持(ヒーリー)", diff: "C", eg: 2, boxId: "PB_2_75", tags: ["healy"] },
+      { id: "PB_2_76", code: "II-76", name: "単棒倒立になる振動技(B難度以上)からヒーリー支持(べジェナル)", diff: "D", eg: 2, boxId: "PB_2_76", tags: ["healy"] },
+      { id: "PB_2_81", code: "II-81", name: "後ろ振りとびひねり倒立", diff: "C", eg: 2, boxId: "PB_2_81", tags: [] },
+      { id: "PB_2_82", code: "II-82", name: "後ろ振りとび3/4ひねり倒立", diff: "D", eg: 2, boxId: "PB_2_82", tags: [] },
+      { id: "PB_2_83", code: "II-83", name: "後ろ振りとび1回ひねり倒立(ギャッツン)", diff: "E", eg: 2, boxId: "PB_2_83", tags: [] },
+      { id: "PB_2_84", code: "II-84", name: "後ろ振りとび5/4ひねり倒立経過1/4ひねり倒立(ギャッツン2)", diff: "F", eg: 2, boxId: "PB_2_84", tags: [] },
+      { id: "PB_2_86", code: "II-86", name: "単棒倒立から3/4(1/2)ひねり倒立", diff: "B", eg: 2, boxId: "PB_2_86", tags: [] },
+      { id: "PB_2_91", code: "II-91", name: "(後ろ振り)倒立ひねり・(後ろ振り)倒立ひねり(2秒)", diff: "A", eg: 2, boxId: "PB_2_91", tags: [] },
+      { id: "PB_2_92", code: "II-92", name: "(後ろ振り)倒立1回ひねり", diff: "B", eg: 2, boxId: "PB_2_92", tags: [] },
+      { id: "PB_2_99", code: "II-99", name: "倒立から前方宙返り支持・倒立から肩転位支持(カルバロ2)", diff: "C", eg: 2, boxId: "PB_2_99", tags: [] },
+      { id: "PB_2_101", code: "II-101", name: "前方宙返り開脚抜き懸垂(リー・チョルホン/ササキ)", diff: "E", eg: 2, boxId: "PB_2_101", tags: [] },
+      { id: "PB_2_104", code: "II-104", name: "前方かかえ込み(屈身)宙返り腕支持", diff: "B", eg: 2, boxId: "PB_2_104", junior: true, tags: [] },
+      { id: "PB_2_105", code: "II-105", name: "前方宙返り支持", diff: "C", eg: 2, boxId: "PB_2_105", tags: [] },
+      { id: "PB_2_106", code: "II-106", name: "前方宙返り開脚抜き腕支持", diff: "D", eg: 2, boxId: "PB_2_106", junior: true, tags: [] },
+      { id: "PB_2_107", code: "II-107", name: "前方宙返り開脚抜き屈腕支持", diff: "E", eg: 2, boxId: "PB_2_107", junior: true, tags: [] },
+      { id: "PB_2_111", code: "II-111", name: "前方屈身宙返り懸垂(フアレス2)", diff: "C", eg: 2, boxId: "PB_2_111", tags: [] },
+      { id: "PB_2_113", code: "II-113", name: "前方かかえ込み2回宙返り腕支持", diff: "E", eg: 2, boxId: "PB_2_113", junior: true, tags: [] },
+      { id: "PB_2_114", code: "II-114", name: "前方屈身2回宙返り腕支持", diff: "F", eg: 2, boxId: "PB_2_114", junior: true, tags: [] },
+      { id: "PB_2_117", code: "II-117", name: "前方伸身宙返り腕支持", diff: "C", eg: 2, boxId: "PB_2_117", junior: true, tags: [] },
+      { id: "PB_2_119", code: "II-119", name: "前方宙返り1回ひねり腕支持(ウルジカ)", diff: "E", eg: 2, boxId: "PB_2_119", junior: true, tags: [] },
+      // EG III: 長懸垂・逆懸垂振動技
+      { id: "PB_3_3", code: "III-3", name: "バブサー腕(屈腕)支持(アルサディ)", diff: "C", eg: 3, boxId: "PB_3_3", tags: [] },
+      { id: "PB_3_4", code: "III-4", name: "伸膝で振り下ろし懸垂前振り上がり開脚抜き倒立(ティッペルト)", diff: "D", eg: 3, boxId: "PB_3_4", tags: [] },
+      { id: "PB_3_5", code: "III-5", name: "懸垂前振り上がり開脚抜き伸身かつ水平位で懸垂(バブサー)", diff: "E", eg: 3, boxId: "PB_3_5", tags: [] },
+      { id: "PB_3_8", code: "III-8", name: "懸垂前振り上がり開脚(閉脚)抜きひねり腕支持", diff: "B", eg: 3, boxId: "PB_3_8", tags: [] },
+      { id: "PB_3_9", code: "III-9", name: "伸膝で振り下ろし懸垂前振り上がり1回ひねり腕支持(ノレット)", diff: "C", eg: 3, boxId: "PB_3_9", tags: [] },
+      { id: "PB_3_10", code: "III-10", name: "伸膝で振り下ろし懸垂前振り上がり前方かかえ込み(屈身or開脚)宙返り腕支持(ジラルド)", diff: "D", eg: 3, boxId: "PB_3_10", junior: true, tags: [] },
+      { id: "PB_3_14", code: "III-14", name: "懸垂前振り上がり(肩転位)支持*膝をまげて懸垂", diff: "B", eg: 3, boxId: "PB_3_14", tags: [] },
+      { id: "PB_3_15", code: "III-15", name: "懸垂前振り上がり(肩転位)支持*伸膝で懸垂(モイ)", diff: "C", eg: 3, boxId: "PB_3_15", tags: [] },
+      { id: "PB_3_21", code: "III-21", name: "後方(背面)車輪(単棒)倒立・後方(背面)車輪1/4(1/2)ひねり倒立(ケンモツ)(ウエルス)", diff: "C", eg: 3, boxId: "PB_3_21", tags: ["giant_hdst"] },
+      { id: "PB_3_22", code: "III-22", name: "後方車輪単棒縦向き倒立*ヒーリー系の技へつなげた場合(ピアスキー)", diff: "D", eg: 3, boxId: "PB_3_22", tags: ["one_rail_hdst", "giant_hdst"] },
+      { id: "PB_3_29", code: "III-29", name: "車輪ディアミドフ(単棒倒立)", diff: "E", eg: 3, boxId: "PB_3_29", tags: ["giant_hdst"] },
+      { id: "PB_3_30", code: "III-30", name: "車輪ディアミドフ(1/4)ひねり", diff: "F", eg: 3, boxId: "PB_3_30", tags: ["giant_hdst"] },
+      { id: "PB_3_38", code: "III-38", name: "後方伸身宙返り懸垂", diff: "B", eg: 3, boxId: "PB_3_38", tags: [] },
+      { id: "PB_3_39", code: "III-39", name: "懸垂前振り後方宙返りひねり腕支持(グシケン)", diff: "C", eg: 3, boxId: "PB_3_39", tags: [] },
+      { id: "PB_3_40", code: "III-40", name: "懸垂前振り後方宙返りひねり支持(マリニチ)", diff: "D", eg: 3, boxId: "PB_3_40", tags: [] },
+      { id: "PB_3_42", code: "III-42", name: "車輪ディアミドフ単棒倒立*ヒーリー系の技へつなげた場合", diff: "F", eg: 3, boxId: "PB_3_42", tags: ["one_rail_hdst", "giant_hdst"] },
+      { id: "PB_3_46", code: "III-46", name: "車輪マクーツ腕支持(ダウザー)", diff: "D", eg: 3, boxId: "PB_3_46", tags: ["giant_hdst"] },
+      { id: "PB_3_48", code: "III-48", name: "車輪マクーツ(バウマン)", diff: "F", eg: 3, boxId: "PB_3_48", tags: ["giant_hdst"] },
+      { id: "PB_3_50", code: "III-50", name: "後方車輪開脚入れ腕支持", diff: "B", eg: 3, boxId: "PB_3_50", junior: true, tags: [] },
+      { id: "PB_3_52", code: "III-52", name: "後方車輪開脚入れ支持(コロレフ)", diff: "D", eg: 3, boxId: "PB_3_52", junior: true, tags: [] },
+      { id: "PB_3_53", code: "III-53", name: "懸垂前振り後方かかえ込み宙返りひねり開脚抜き腕支持(ソーサ)", diff: "E", eg: 3, boxId: "PB_3_53", junior: true, tags: [] },
+      { id: "PB_3_59", code: "III-59", name: "懸垂前振り後方かかえ込み2回宙返り腕支持(ベーレ)", diff: "E", eg: 3, boxId: "PB_3_59", junior: true, tags: [] },
+      { id: "PB_3_60", code: "III-60", name: "屈身ベーレ", diff: "F", eg: 3, boxId: "PB_3_60", junior: true, tags: [] },
+      { id: "PB_3_66", code: "III-66", name: "ベーレ1回ひねり(キンテロ)", diff: "H", eg: 3, boxId: "PB_3_66", junior: true, tags: [] },
+      { id: "PB_3_69", code: "III-69", name: "棒端懸垂前振り後方宙返りひねり懸垂(チャートランド)", diff: "C", eg: 3, boxId: "PB_3_69", tags: [] },
+      { id: "PB_3_70", code: "III-70", name: "懸垂前振り後方かかえ込み宙返りひねり腕支持(マツナガ)", diff: "D", eg: 3, boxId: "PB_3_70", junior: true, tags: [] },
+      { id: "PB_3_71", code: "III-71", name: "懸垂前振り後方かかえ込み宙返りひねり懸垂(ソリス)", diff: "E", eg: 3, boxId: "PB_3_71", tags: [] },
+      { id: "PB_3_72", code: "III-72", name: "懸垂前振りひねり前方かかえ込み2回宙返り腕支持(タナカ)", diff: "G", eg: 3, boxId: "PB_3_72", junior: true, tags: [] },
+      { id: "PB_3_73", code: "III-73", name: "け上がり支持", diff: "A", eg: 3, boxId: "PB_3_73", tags: [] },
+      { id: "PB_3_74", code: "III-74", name: "け上がりひねり支持", diff: "B", eg: 3, boxId: "PB_3_74", tags: [] },
+      { id: "PB_3_75", code: "III-75", name: "後方け上がり倒立", diff: "C", eg: 3, boxId: "PB_3_75", tags: [] },
+      { id: "PB_3_77", code: "III-77", name: "懸垂前振り後方かかえ込み宙返りひねり支持(トレス)", diff: "E", eg: 3, boxId: "PB_3_77", tags: [] },
+      { id: "PB_3_78", code: "III-78", name: "懸垂前振りひねり前方屈身2回宙返り腕支持(エスパルサ)", diff: "H", eg: 3, boxId: "PB_3_78", junior: true, tags: [] },
+      { id: "PB_3_80", code: "III-80", name: "け上がり開脚抜き(両棒or単棒)倒立", diff: "B", eg: 3, boxId: "PB_3_80", tags: [] },
+      { id: "PB_3_81", code: "III-81", name: "け上がり開脚抜き懸垂(オオクボ)", diff: "C", eg: 3, boxId: "PB_3_81", tags: [] },
+      { id: "PB_3_83", code: "III-83", name: "懸垂前振り後方伸身宙返りひねり腕支持(フォーキン)", diff: "E", eg: 3, boxId: "PB_3_83", junior: true, tags: [] },
+      { id: "PB_3_86", code: "III-86", name: "単棒横向き開脚浮腰上がり支持経過倒立", diff: "B", eg: 3, boxId: "PB_3_86", tags: [] },
+      { id: "PB_3_87", code: "III-87", name: "単棒横向き閉脚浮腰上がり支持経過倒立", diff: "C", eg: 3, boxId: "PB_3_87", tags: [] },
+      { id: "PB_3_88", code: "III-88", name: "単棒横向き閉脚浮腰上がり支持経過とび3/4以上ひねり倒立", diff: "D", eg: 3, boxId: "PB_3_88", tags: [] },
+      { id: "PB_3_92", code: "III-92", name: "単棒横向き閉脚浮腰上がり脚上挙支持経過とびひねり反対の棒に懸垂(リー・ドンファ)", diff: "B", eg: 3, boxId: "PB_3_92", tags: [] },
+      { id: "PB_3_97", code: "III-97", name: "棒下振り出し腕支持", diff: "A", eg: 3, boxId: "PB_3_97", tags: [] },
+      { id: "PB_3_98", code: "III-98", name: "棒下振り出し支持", diff: "B", eg: 3, boxId: "PB_3_98", tags: [] },
+      { id: "PB_3_99", code: "III-99", name: "逆上がり(棒下宙返り)ひねり腕支持", diff: "C", eg: 3, boxId: "PB_3_99", tags: [] },
+      { id: "PB_3_100", code: "III-100", name: "逆上がり(棒下宙返り)宙返りひねり支持", diff: "D", eg: 3, boxId: "PB_3_100", tags: [] },
+      { id: "PB_3_104", code: "III-104", name: "棒下振り出しひねり腕支持", diff: "B", eg: 3, boxId: "PB_3_104", tags: [] },
+      { id: "PB_3_105", code: "III-105", name: "棒下振り出しひねり支持", diff: "C", eg: 3, boxId: "PB_3_105", tags: [] },
+      { id: "PB_3_106", code: "III-106", name: "逆上がり(棒下宙返り)(単棒)倒立・逆上がり(棒下宙返り)1/4ひねり倒立(クシェラ/セレン)", diff: "D", eg: 3, boxId: "PB_3_106", tags: ["felge_hdst"] },
+      { id: "PB_3_107", code: "III-107", name: "逆上がり(棒下宙返り)(3/4)ひねり倒立", diff: "E", eg: 3, boxId: "PB_3_107", tags: ["felge_hdst"] },
+      { id: "PB_3_108", code: "III-108", name: "逆上がり(棒下宙返り)1回ひねり倒立(テンハイビン)", diff: "F", eg: 3, boxId: "PB_3_108", tags: ["felge_hdst"] },
+      { id: "PB_3_111", code: "III-111", name: "棒下振り出し開脚抜き倒立(アリカン)", diff: "C", eg: 3, boxId: "PB_3_111", tags: [] },
+      { id: "PB_3_114", code: "III-114", name: "逆上がり(棒下宙返り)5/4ひねり倒立(ツォウ・シ−ション)", diff: "G", eg: 3, boxId: "PB_3_114", tags: ["felge_hdst"] },
+      { id: "PB_3_115", code: "III-115", name: "逆上がり(棒下宙返り)懸垂", diff: "A", eg: 3, boxId: "PB_3_115", tags: [] },
+      { id: "PB_3_116", code: "III-116", name: "逆上がり(棒下宙返り)支持", diff: "B", eg: 3, boxId: "PB_3_116", tags: [] },
+      { id: "PB_3_117", code: "III-117", name: "逆上がり(棒下宙返り)直接開脚入れ支持", diff: "C", eg: 3, boxId: "PB_3_117", tags: [] },
+      { id: "PB_3_119", code: "III-119", name: "逆上がり(棒下宙返り)単棒倒立*ヒーリー系の技へつなげた場合(シャルロ)", diff: "E", eg: 3, boxId: "PB_3_119", tags: ["one_rail_hdst", "felge_hdst"] },
+      { id: "PB_3_120", code: "III-120", name: "逆上がり(棒下宙返り)マクーツ(ヤマムロ)", diff: "G", eg: 3, boxId: "PB_3_120", tags: ["felge_hdst"] },
+      { id: "PB_3_122", code: "III-122", name: "逆上がり(棒下宙返り)、かかえ込み姿勢でひねり腕支持(ギャニオン)", diff: "B", eg: 3, boxId: "PB_3_122", junior: true, tags: [] },
+      { id: "PB_3_123", code: "III-123", name: "逆上がり(棒下宙返り)、伸身姿勢でひねり腕支持(ギャニオン2)", diff: "C", eg: 3, boxId: "PB_3_123", junior: true, tags: [] },
+      { id: "PB_3_125", code: "III-125", name: "逆上がり(棒下宙返り)後方かかえ込み宙返り腕支持(テハダ)", diff: "E", eg: 3, boxId: "PB_3_125", junior: true, tags: [] },
+      { id: "PB_3_126", code: "III-126", name: "逆上がり(棒下宙返り)後方屈身宙返り腕支持(フアレス)", diff: "F", eg: 3, boxId: "PB_3_126", junior: true, tags: [] },
+      { id: "PB_3_127", code: "III-127", name: "前方棒下宙返り支持", diff: "A", eg: 3, boxId: "PB_3_127", tags: [] },
+      { id: "PB_3_128", code: "III-128", name: "前方棒下宙返りひねり支持", diff: "B", eg: 3, boxId: "PB_3_128", tags: [] },
+      { id: "PB_3_130", code: "III-130", name: "横向き逆上がり1/4ひねり倒立", diff: "D", eg: 3, boxId: "PB_3_130", tags: ["felge_hdst"] },
+      { id: "PB_3_131", code: "III-131", name: "横向き逆上がり(3/4)ひねり倒立(ニューエン)", diff: "E", eg: 3, boxId: "PB_3_131", tags: ["felge_hdst"] },
+      { id: "PB_3_137", code: "III-137", name: "横向き逆上がり倒立直ちに片腕支持1/4ひねり支持(マローン)", diff: "E", eg: 3, boxId: "PB_3_137", tags: ["felge_hdst"] },
+      // EG IV: 終末技
+      { id: "PB_4_1", code: "IV-1", name: "前方屈身(伸身)宙返り(ひねり)下り", diff: "A", eg: 4, boxId: "PB_4_1", isDismount: true, tags: ["dismount"] },
+      { id: "PB_4_1_HS", code: "IV-1(高)", name: "前方かかえ込み宙返り下り [高校規則A認定]", diff: "A", eg: 4, boxId: "PB_4_1", hsNote: "高校特別A難度", hsOnly: true, isDismount: true, tags: ["dismount"] },
+      { id: "PB_4_5", code: "IV-5", name: "前方かかえ込み2回宙返り下り", diff: "E", eg: 4, boxId: "PB_4_5", isDismount: true, tags: ["dismount"] },
+      { id: "PB_4_6", code: "IV-6", name: "前方屈身2回宙返り下り(ベルヤフスキー)", diff: "F", eg: 4, boxId: "PB_4_6", isDismount: true, tags: ["dismount"] },
+      { id: "PB_4_8", code: "IV-8", name: "前方屈身(伸身)宙返り1回ひねり下り", diff: "B", eg: 4, boxId: "PB_4_8", isDismount: true, tags: ["dismount"] },
+      { id: "PB_4_9", code: "IV-9", name: "前方屈身(伸身)宙返り3/2ひねり下り", diff: "C", eg: 4, boxId: "PB_4_9", isDismount: true, tags: ["dismount"] },
+      { id: "PB_4_10", code: "IV-10", name: "前方屈身(伸身)宙返り2回(5/2)ひねり下り", diff: "D", eg: 4, boxId: "PB_4_10", isDismount: true, tags: ["dismount"] },
+      { id: "PB_4_11", code: "IV-11", name: "前方かかえ込み2回宙返りひねり下り・後ろ振りひねり後方かかえ込み2回宙返り下り", diff: "E", eg: 4, boxId: "PB_4_11", isDismount: true, tags: ["dismount"] },
+      { id: "PB_4_12", code: "IV-12", name: "前方かかえ込み2回宙返り1回ひねり下り(ラーデュエ)", diff: "G", eg: 4, boxId: "PB_4_12", isDismount: true, tags: ["dismount"] },
+      { id: "PB_4_15", code: "IV-15", name: "棒端前方かかえ込み2回宙返り下り", diff: "C", eg: 4, boxId: "PB_4_15", isDismount: true, tags: ["dismount"] },
+      { id: "PB_4_18", code: "IV-18", name: "前方屈身2回宙返りひねり下り(ダラロヤン)", diff: "F", eg: 4, boxId: "PB_4_18", isDismount: true, tags: ["dismount"] },
+      { id: "PB_4_19", code: "IV-19", name: "後方屈身(伸身)宙返り(ひねり)下り", diff: "A", eg: 4, boxId: "PB_4_19", isDismount: true, tags: ["dismount"] },
+      { id: "PB_4_19_HS", code: "IV-19(高)", name: "後方かかえ込み宙返り下り [高校規則A認定]", diff: "A", eg: 4, boxId: "PB_4_19", hsNote: "高校特別A難度", hsOnly: true, isDismount: true, tags: ["dismount"] },
+      { id: "PB_4_21", code: "IV-21", name: "後方屈身(伸身)宙返り1回(3/2)ひねり下り", diff: "C", eg: 4, boxId: "PB_4_21", isDismount: true, tags: ["dismount"] },
+      { id: "PB_4_22", code: "IV-22", name: "後方伸身宙返り2回ひねり下り(カン)", diff: "D", eg: 4, boxId: "PB_4_22", isDismount: true, tags: ["dismount"] },
+      { id: "PB_4_28", code: "IV-28", name: "後ろ振り片腕支持ひねり後方かかえ込み(屈身)宙返り下り(ロースリスバーガー)", diff: "D", eg: 4, boxId: "PB_4_28", isDismount: true, tags: ["dismount"] },
+      { id: "PB_4_32", code: "IV-32", name: "棒端後方かかえ込み2回宙返り下り", diff: "B", eg: 4, boxId: "PB_4_32", isDismount: true, tags: ["dismount"] },
+      { id: "PB_4_33", code: "IV-33", name: "後方かかえ込み2回宙返り下り", diff: "C", eg: 4, boxId: "PB_4_33", isDismount: true, tags: ["dismount"] },
+      { id: "PB_4_34", code: "IV-34", name: "後方屈身2回宙返り下り", diff: "D", eg: 4, boxId: "PB_4_34", isDismount: true, tags: ["dismount"] },
+      { id: "PB_4_36", code: "IV-36", name: "後方かかえ込み2回宙返り1回ひねり下り(カトウヒロユキ)", diff: "G", eg: 4, boxId: "PB_4_36", isDismount: true, tags: ["dismount"] },
+      { id: "PB_4_40", code: "IV-40", name: "後方かかえ込み2回宙返りひねり下り・後方宙返りひねり前方かかえ込み宙返り下り", diff: "D", eg: 4, boxId: "PB_4_40", isDismount: true, tags: ["dismount"] },
+      { id: "PB_4_43", code: "IV-43", name: "棒端懸垂前振り後方伸身宙返り下り", diff: "A", eg: 4, boxId: "PB_4_43", isDismount: true, tags: ["dismount"] },
+      { id: "PB_4_45", code: "IV-45", name: "棒端懸垂前振り後方かかえ込み2回宙返り下り", diff: "C", eg: 4, boxId: "PB_4_45", isDismount: true, tags: ["dismount"] },
+      { id: "PB_4_46", code: "IV-46", name: "棒端懸垂前振り後方屈身2回宙返り下り", diff: "D", eg: 4, boxId: "PB_4_46", isDismount: true, tags: ["dismount"] },
+      { id: "PB_4_47", code: "IV-47", name: "棒端懸垂前振り後方伸身2回宙返り下り(アルバレス)", diff: "E", eg: 4, boxId: "PB_4_47", isDismount: true, tags: ["dismount"] },
+      { id: "PB_4_48", code: "IV-48", name: "棒端懸垂前振り後方かかえ込み3回宙返り下り", diff: "G", eg: 4, boxId: "PB_4_48", isDismount: true, tags: ["dismount"] },
+      { id: "PB_4_53", code: "IV-53", name: "棒端懸垂前振り後方かかえ込み2回宙返り1回(1/2)ひねり下り", diff: "E", eg: 4, boxId: "PB_4_53", isDismount: true, tags: ["dismount"] },
+      { id: "PB_4_54", code: "IV-54", name: "棒端懸垂前振り後方かかえ込み2回宙返り2回ひねり下り", diff: "F", eg: 4, boxId: "PB_4_54", isDismount: true, tags: ["dismount"] },
+    ],
+    HB: [
+      // EG I: 懸垂振動技
+      { id: "HB_1_1", code: "I-1", name: "後ろ振り上がり倒立", diff: "A", eg: 1, boxId: "HB_1_1", hsNote: "高校:90°超逸脱もA", tags: [] },
+      { id: "HB_1_2", code: "I-2", name: "片逆手後ろ振り上がり1回ひねり(片逆手)倒立", diff: "B", eg: 1, boxId: "HB_1_2", tags: [] },
+      { id: "HB_1_7", code: "I-7", name: "後ろ振り上がりひねり倒立", diff: "A", eg: 1, boxId: "HB_1_7", tags: [] },
+      { id: "HB_1_8", code: "I-8", name: "後ろ振りとび1回ひねり懸垂", diff: "B", eg: 1, boxId: "HB_1_8", tags: [] },
+      { id: "HB_1_9", code: "I-9", name: "後ろ振り上がりとび1回ひねり支持", diff: "C", eg: 1, boxId: "HB_1_9", tags: [] },
+      { id: "HB_1_13", code: "I-13", name: "前方車輪", diff: "A", eg: 1, boxId: "HB_1_13", tags: [] },
+      { id: "HB_1_14", code: "I-14", name: "前方車輪1回ひねり片大逆手", diff: "B", eg: 1, boxId: "HB_1_14", tags: [] },
+      { id: "HB_1_15", code: "I-15", name: "前方車輪1回ひねり大逆手", diff: "C", eg: 1, boxId: "HB_1_15", tags: [] },
+      { id: "HB_1_19", code: "I-19", name: "前方車輪ひねり倒立", diff: "A", eg: 1, boxId: "HB_1_19", tags: [] },
+      { id: "HB_1_20", code: "I-20", name: "前方とび車輪(ひねり)", diff: "B", eg: 1, boxId: "HB_1_20", tags: [] },
+      { id: "HB_1_21", code: "I-21", name: "前方とび車輪1回ひねり", diff: "C", eg: 1, boxId: "HB_1_21", tags: [] },
+      { id: "HB_1_26", code: "I-26", name: "前方片手車輪", diff: "B", eg: 1, boxId: "HB_1_26", tags: [] },
+      { id: "HB_1_27", code: "I-27", name: "前方車輪1回ひねり片手大逆手後ろ振り上がり1回ひねり倒立(ツォ・リミン)", diff: "C", eg: 1, boxId: "HB_1_27", tags: [] },
+      { id: "HB_1_31", code: "I-31", name: "後方車輪", diff: "A", eg: 1, boxId: "HB_1_31", tags: [] },
+      { id: "HB_1_32", code: "I-32", name: "後方片手車輪", diff: "B", eg: 1, boxId: "HB_1_32", tags: [] },
+      { id: "HB_1_37", code: "I-37", name: "後方車輪ひねり倒立", diff: "A", eg: 1, boxId: "HB_1_37", tags: [] },
+      { id: "HB_1_43", code: "I-43", name: "後方車輪とび逆手持ち換え", diff: "A", eg: 1, boxId: "HB_1_43", tags: [] },
+      { id: "HB_1_44", code: "I-44", name: "後方とび車輪", diff: "B", eg: 1, boxId: "HB_1_44", tags: [] },
+      { id: "HB_1_45", code: "I-45", name: "後方とび車輪1回ひねり(クースト)", diff: "C", eg: 1, boxId: "HB_1_45", tags: [] },
+      { id: "HB_1_50", code: "I-50", name: "後方とび車輪ひねり大逆手", diff: "B", eg: 1, boxId: "HB_1_50", tags: [] },
+      { id: "HB_1_51", code: "I-51", name: "後方とび車輪3/2ひねり片大逆手(逆手or片逆手)", diff: "C", eg: 1, boxId: "HB_1_51", tags: ["rybalko_family"] },
+      { id: "HB_1_52", code: "I-52", name: "後方とび車輪3/2ひねり大逆手(リバルコ)", diff: "D", eg: 1, boxId: "HB_1_52", tags: ["rybalko_family"] },
+      { id: "HB_1_56", code: "I-56", name: "後方車輪ひねり大逆手", diff: "B", eg: 1, boxId: "HB_1_56", tags: [] },
+      { id: "HB_1_62", code: "I-62", name: "懸垂前振りとび大逆手持ち換え", diff: "B", eg: 1, boxId: "HB_1_62", tags: [] },
+      { id: "HB_1_68", code: "I-68", name: "大逆手車輪", diff: "B", eg: 1, boxId: "HB_1_68", tags: [] },
+      { id: "HB_1_69", code: "I-69", name: "逆手背面車輪(ロシア式車輪)", diff: "C", eg: 1, boxId: "HB_1_69", tags: [] },
+      { id: "HB_1_70", code: "I-70", name: "順手背面車輪(チェコ式車輪)", diff: "D", eg: 1, boxId: "HB_1_70", tags: [] },
+      { id: "HB_1_74", code: "I-74", name: "順手背面懸垂前振り上がりひねり支持(オノ)", diff: "B", eg: 1, boxId: "HB_1_74", tags: [] },
+      { id: "HB_1_75", code: "I-75", name: "大逆手振り上がり1回ひねり(片逆手)倒立", diff: "C", eg: 1, boxId: "HB_1_75", tags: [] },
+      { id: "HB_1_76", code: "I-76", name: "順手背面車輪ひねり倒立から前方車輪", diff: "D", eg: 1, boxId: "HB_1_76", tags: [] },
+      // EG II: 手放し技
+      { id: "HB_2_2", code: "II-2", name: "後ろ振り上がり開脚とび越し背面懸垂", diff: "B", eg: 2, boxId: "HB_2_2", flightFamily: "MARKELOV", tags: ["flight"] },
+      { id: "HB_2_3", code: "II-3", name: "後ろ振り上がり開脚とび越しひねり懸垂・マルケロフひねり(マルケロフ)(プリンチピ)", diff: "C", eg: 2, boxId: "HB_2_3", flightFamily: "MARKELOV", tags: ["flight"] },
+      { id: "HB_2_6", code: "II-6", name: "ヤマワキ1回ひねり(ウェルストロム)", diff: "G", eg: 2, boxId: "HB_2_6", flightFamily: "MARKELOV", tags: ["flight"] },
+      { id: "HB_2_9", code: "II-9", name: "伸身マルケロフ(ひねり)(ヤマワキ)(ミューノズ/ポッゾ)", diff: "C", eg: 2, boxId: "HB_2_9", flightFamily: "MARKELOV", tags: ["flight"] },
+      { id: "HB_2_15", code: "II-15", name: "懸垂前振り開脚背面とび越し(ひねり)懸垂(トカチェフ)(リンチ)", diff: "C", eg: 2, boxId: "HB_2_15", flightFamily: "TKATCHEV", tags: ["flight"] },
+      { id: "HB_2_16", code: "II-16", name: "伸身トカチェフ(ひねり)(モズニク)", diff: "D", eg: 2, boxId: "HB_2_16", flightFamily: "TKATCHEV", tags: ["flight"] },
+      { id: "HB_2_18", code: "II-18", name: "伸身トカチェフ1回ひねり(リューキン)", diff: "G", eg: 2, boxId: "HB_2_18", flightFamily: "TKATCHEV", tags: ["flight"] },
+      { id: "HB_2_21", code: "II-21", name: "屈身トカチェフ(ひねり)(サミログ)", diff: "C", eg: 2, boxId: "HB_2_21", flightFamily: "TKATCHEV", tags: ["flight"] },
+      { id: "HB_2_23", code: "II-23", name: "トカチェフひねり大逆手後ろ振り上がり倒立(クレザ)", diff: "E", eg: 2, boxId: "HB_2_23", flightFamily: "TKATCHEV", tags: ["flight"] },
+      { id: "HB_2_26", code: "II-26", name: "後ろ振り上がり屈身ひねりとび越し懸垂(ボローニン)", diff: "B", eg: 2, boxId: "HB_2_26", tags: ["flight"] },
+      { id: "HB_2_28", code: "II-28", name: "シュタルダー(後方浮支持回転)からトカチェフ(ひねり)(ピアッティ)", diff: "D", eg: 2, boxId: "HB_2_28", flightFamily: "TKATCHEV", tags: ["flight"] },
+      { id: "HB_2_29", code: "II-29", name: "伸身ピアッティ(ひねり)(キエルコフスキー)", diff: "E", eg: 2, boxId: "HB_2_29", flightFamily: "TKATCHEV", tags: ["flight"] },
+      { id: "HB_2_32", code: "II-32", name: "後ろ振り上がり上向きとび越し懸垂", diff: "B", eg: 2, boxId: "HB_2_32", tags: ["flight"] },
+      { id: "HB_2_34", code: "II-34", name: "屈身ピアッティ(ひねり)", diff: "D", eg: 2, boxId: "HB_2_34", flightFamily: "TKATCHEV", tags: ["flight"] },
+      { id: "HB_2_36", code: "II-36", name: "伸身ピアッティ1回ひねり(スアレス)", diff: "H", eg: 2, boxId: "HB_2_36", flightFamily: "TKATCHEV", tags: ["flight"] },
+      { id: "HB_2_39", code: "II-39", name: "(大逆手)前方開脚(かかえ込み)宙返り懸垂(イエーガー)", diff: "C", eg: 2, boxId: "HB_2_39", flightFamily: "JAEGER", tags: ["flight"] },
+      { id: "HB_2_40", code: "II-40", name: "(大逆手)屈身イエーガー", diff: "D", eg: 2, boxId: "HB_2_40", flightFamily: "JAEGER", tags: ["flight"] },
+      { id: "HB_2_41", code: "II-41", name: "(大逆手)前方伸身宙返り懸垂(バラバノフ)", diff: "E", eg: 2, boxId: "HB_2_41", flightFamily: "JAEGER", tags: ["flight"] },
+      { id: "HB_2_42", code: "II-42", name: "(大逆手)前方伸身宙返り1回ひねり懸垂(ウィンクラー)(ポゴレロフ)", diff: "G", eg: 2, boxId: "HB_2_42", flightFamily: "JAEGER", tags: ["flight"] },
+      { id: "HB_2_48", code: "II-48", name: "(大逆手)前方伸身宙返り2回ひねり懸垂", diff: "H", eg: 2, boxId: "HB_2_48", flightFamily: "JAEGER", tags: ["flight"] },
+      { id: "HB_2_51", code: "II-51", name: "順手背面懸垂前振り、開脚背面とび越し懸垂", diff: "C", eg: 2, boxId: "HB_2_51", flightFamily: "TKATCHEV", tags: ["flight"] },
+      { id: "HB_2_52", code: "II-52", name: "懸垂前振り前方開脚宙返り懸垂(シャオ・ルイチ)", diff: "D", eg: 2, boxId: "HB_2_52", flightFamily: "JAEGER", tags: ["flight"] },
+      { id: "HB_2_57", code: "II-57", name: "懸垂前振りひねり前方開脚宙返り懸垂(デルチェフ)", diff: "C", eg: 2, boxId: "HB_2_57", flightFamily: "JAEGER", tags: ["flight"] },
+      { id: "HB_2_58", code: "II-58", name: "後方屈身(伸身)宙返りひねり懸垂(ギンガー)(サプロネンコ)", diff: "D", eg: 2, boxId: "HB_2_58", flightFamily: "GIENGER", tags: ["flight"] },
+      { id: "HB_2_60", code: "II-60", name: "ギンガー1回ひねり(デフ)", diff: "G", eg: 2, boxId: "HB_2_60", flightFamily: "GIENGER", tags: ["flight"] },
+      { id: "HB_2_65", code: "II-65", name: "(大逆手から)バーを越えながら前方かかえ込み宙返り懸垂(ゲイロード)", diff: "E", eg: 2, boxId: "HB_2_65", flightFamily: "OVER_BAR_FWD", tags: ["flight"] },
+      { id: "HB_2_66", code: "II-66", name: "ゲイロードひねり(ペガン)", diff: "G", eg: 2, boxId: "HB_2_66", flightFamily: "OVER_BAR_FWD", tags: ["flight"] },
+      { id: "HB_2_72", code: "II-72", name: "ゲイロード1回ひねり(コーディノフ)", diff: "H", eg: 2, boxId: "HB_2_72", flightFamily: "OVER_BAR_FWD", tags: ["flight"] },
+      { id: "HB_2_78", code: "II-78", name: "屈身ゲイロード", diff: "F", eg: 2, boxId: "HB_2_78", flightFamily: "OVER_BAR_FWD", tags: ["flight"] },
+      { id: "HB_2_82", code: "II-82", name: "バーを越えながら後方かかえ込み宙返りひねり懸垂", diff: "D", eg: 2, boxId: "HB_2_82", flightFamily: "KOVACS", tags: ["flight"] },
+      { id: "HB_2_83", code: "II-83", name: "バーを越えながら後方屈身宙返りひねり懸垂(ゲイロード2)", diff: "E", eg: 2, boxId: "HB_2_83", flightFamily: "KOVACS", tags: ["flight"] },
+      { id: "HB_2_84", code: "II-84", name: "屈身ペガン(マラス)", diff: "H", eg: 2, boxId: "HB_2_84", flightFamily: "OVER_BAR_FWD", tags: ["flight"] },
+      { id: "HB_2_88", code: "II-88", name: "バーを越えながら後方かかえ込み宙返り懸垂(コバチ)", diff: "D", eg: 2, boxId: "HB_2_88", flightFamily: "KOVACS", tags: ["flight"] },
+      { id: "HB_2_89", code: "II-89", name: "コバチ1回ひねり(コールマン)", diff: "E", eg: 2, boxId: "HB_2_89", flightFamily: "KOVACS", tags: ["flight"] },
+      { id: "HB_2_90", code: "II-90", name: "コバチ2回ひねり(ブレットシュナイダー)", diff: "H", eg: 2, boxId: "HB_2_90", flightFamily: "KOVACS", tags: ["flight"] },
+      { id: "HB_2_95", code: "II-95", name: "屈身(伸身)コバチ", diff: "E", eg: 2, boxId: "HB_2_95", flightFamily: "KOVACS", tags: ["flight"] },
+      { id: "HB_2_96", code: "II-96", name: "屈身(伸身)コバチ1回ひねり(カッシーナ)(屈身:ピネダ)", diff: "G", eg: 2, boxId: "HB_2_96", flightFamily: "KOVACS", tags: ["flight"] },
+      { id: "HB_2_102", code: "II-102", name: "伸身コバチ2回ひねり(ミヤチ)", diff: "I", eg: 2, boxId: "HB_2_102", flightFamily: "KOVACS", tags: ["flight"] },
+      { id: "HB_2_108", code: "II-108", name: "コバチ3/2ひねり片逆手(シャハム)", diff: "G", eg: 2, boxId: "HB_2_108", flightFamily: "KOVACS", tags: ["flight"] },
+      // EG III: バーに近い技・アドラー系の技
+      { id: "HB_3_1", code: "III-1", name: "(片逆手)け上がり倒立", diff: "A", eg: 3, boxId: "HB_3_1", hsNote: "高校:90°超逸脱もA", tags: [] },
+      { id: "HB_3_8", code: "III-8", name: "倒立から前方浮支持回転倒立(ワイラー)", diff: "B", eg: 3, boxId: "HB_3_8", tags: [] },
+      { id: "HB_3_13", code: "III-13", name: "懸垂振り出し倒立・後方浮支持回転倒立", diff: "A", eg: 3, boxId: "HB_3_13", tags: [] },
+      { id: "HB_3_25", code: "III-25", name: "懸垂振り出しとび逆手持ち換え倒立・後方浮支持回転とび逆手倒立", diff: "A", eg: 3, boxId: "HB_3_25", tags: [] },
+      { id: "HB_3_32", code: "III-32", name: "前方開脚浮腰回転倒立(エンドー)", diff: "B", eg: 3, boxId: "HB_3_32", tags: [] },
+      { id: "HB_3_33", code: "III-33", name: "閉脚エンドー", diff: "C", eg: 3, boxId: "HB_3_33", tags: [] },
+      { id: "HB_3_38", code: "III-38", name: "後方開脚浮腰回転倒立(シュタルダー)", diff: "B", eg: 3, boxId: "HB_3_38", tags: [] },
+      { id: "HB_3_38_HS", code: "III-38(高)", name: "開脚足裏支持回転倒立 [高校規則A認定]", diff: "A", eg: 3, boxId: "HB_3_38_SOLE", hsNote: "高校特別A難度", hsOnly: true, tags: [] },
+      { id: "HB_3_40", code: "III-40", name: "シュタルダーとび3/2ひねり片大逆手", diff: "D", eg: 3, boxId: "HB_3_40", tags: [] },
+      { id: "HB_3_41", code: "III-41", name: "シュタルダーとび3/2ひねり大逆手", diff: "E", eg: 3, boxId: "HB_3_41", tags: [] },
+      { id: "HB_3_45", code: "III-45", name: "閉脚シュタルダー", diff: "C", eg: 3, boxId: "HB_3_45", tags: [] },
+      { id: "HB_3_45_HS", code: "III-45(高)", name: "閉脚足裏支持回転倒立 [高校規則A認定]", diff: "A", eg: 3, boxId: "HB_3_45_SOLE", hsNote: "高校特別A難度", hsOnly: true, tags: [] },
+      { id: "HB_3_56", code: "III-56", name: "シュタルダーとび逆手持ち換え倒立", diff: "B", eg: 3, boxId: "HB_3_56", tags: [] },
+      { id: "HB_3_57", code: "III-57", name: "閉脚シュタルダーとび逆手持ち換え倒立", diff: "C", eg: 3, boxId: "HB_3_57", tags: [] },
+      { id: "HB_3_63", code: "III-63", name: "前方浮腰回転振り出し倒立(アドラー)", diff: "C", eg: 3, boxId: "HB_3_63", tags: ["adler"] },
+      { id: "HB_3_64", code: "III-64", name: "アドラーひねり倒立", diff: "D", eg: 3, boxId: "HB_3_64", tags: ["adler"] },
+      { id: "HB_3_65", code: "III-65", name: "アドラー1回ひねり逆手倒立・アドラーとび1回ひねり大逆手(フェンテス)", diff: "E", eg: 3, boxId: "HB_3_65", tags: ["adler"] },
+      { id: "HB_3_70", code: "III-70", name: "アドラーとび逆手(順手or片逆手)倒立", diff: "D", eg: 3, boxId: "HB_3_70", tags: ["adler"] },
+      { id: "HB_3_76", code: "III-76", name: "アドラー(とび)1回ひねり片逆手(片大逆手)倒立(バルダウフ)", diff: "D", eg: 3, boxId: "HB_3_76", tags: ["adler"] },
+      { id: "HB_3_79", code: "III-79", name: "順手背面後ろ振り出し", diff: "A", eg: 3, boxId: "HB_3_79", tags: [] },
+      { id: "HB_3_80", code: "III-80", name: "順手背面懸垂前振り上がり背面支持(シュタイネマン)", diff: "B", eg: 3, boxId: "HB_3_80", tags: [] },
+      { id: "HB_3_81", code: "III-81", name: "後方浮腰回転後ろ振り出し順手背面懸垂", diff: "C", eg: 3, boxId: "HB_3_81", tags: [] },
+      { id: "HB_3_87", code: "III-87", name: "順手背面懸垂前振り上がり後方浮腰回転倒立(ケステ)", diff: "C", eg: 3, boxId: "HB_3_87", tags: [] },
+      { id: "HB_3_92", code: "III-92", name: "順手背面懸垂前振り上がり両脚横抜き支持(懸垂)", diff: "B", eg: 3, boxId: "HB_3_92", tags: [] },
+      { id: "HB_3_99", code: "III-99", name: "大逆手エンドー", diff: "C", eg: 3, boxId: "HB_3_99", tags: [] },
+      { id: "HB_3_100", code: "III-100", name: "大逆手閉脚エンドー", diff: "D", eg: 3, boxId: "HB_3_100", tags: [] },
+      { id: "HB_3_103", code: "III-103", name: "前方浮腰回転開脚抜き懸垂(支持)", diff: "A", eg: 3, boxId: "HB_3_103", tags: [] },
+      { id: "HB_3_104", code: "III-104", name: "前方浮腰回転開脚抜き倒立経過", diff: "B", eg: 3, boxId: "HB_3_104", tags: [] },
+      { id: "HB_3_105", code: "III-105", name: "前方浮腰回転開脚抜きひねり懸垂(カルバロ)", diff: "C", eg: 3, boxId: "HB_3_105", tags: [] },
+      { id: "HB_3_106", code: "III-106", name: "前方浮腰回転開脚抜き1回ひねり片大逆手(キンテロ)", diff: "D", eg: 3, boxId: "HB_3_106", tags: [] },
+      { id: "HB_3_107", code: "III-107", name: "前方浮腰回転開脚抜き1回ひねり大逆手", diff: "E", eg: 3, boxId: "HB_3_107", tags: [] },
+      // EG IV: 終末技
+      { id: "HB_4_1", code: "IV-1", name: "前方屈身(伸身)宙返り(ひねり)下り", diff: "A", eg: 4, boxId: "HB_4_1", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_1_HS", code: "IV-1(高)", name: "前方かかえ込み宙返り下り [高校規則A認定]", diff: "A", eg: 4, boxId: "HB_4_1", hsNote: "高校特別A難度", hsOnly: true, isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_2", code: "IV-2", name: "前方伸身宙返り1回(3/2)ひねり下り", diff: "B", eg: 4, boxId: "HB_4_2", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_3", code: "IV-3", name: "前方伸身宙返り2回(5/2)ひねり下り", diff: "C", eg: 4, boxId: "HB_4_3", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_6", code: "IV-6", name: "前方かかえ込み3回宙返り(ひねり)下り(ルンプティス)", diff: "G", eg: 4, boxId: "HB_4_6", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_9", code: "IV-9", name: "前方かかえ込み(屈身)2回宙返り(ひねり)下り", diff: "C", eg: 4, boxId: "HB_4_9", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_10", code: "IV-10", name: "前方かかえ込み(屈身)2回宙返り1回(3/2)ひねり下り", diff: "D", eg: 4, boxId: "HB_4_10", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_11", code: "IV-11", name: "前方かかえ込み(屈身)2回宙返り2回(5/2)ひねり下り", diff: "E", eg: 4, boxId: "HB_4_11", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_16", code: "IV-16", name: "(バーを越えながら)前方伸身2回宙返り(ひねり)下り(ロースリースバーガー2)", diff: "D", eg: 4, boxId: "HB_4_16", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_17", code: "IV-17", name: "前方伸身2回宙返り1回(3/2)ひねり下り(アルバレス)", diff: "E", eg: 4, boxId: "HB_4_17", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_21", code: "IV-21", name: "バーを越えながら前方かかえ込み(屈身)2回宙返り(ひねり)下り", diff: "C", eg: 4, boxId: "HB_4_21", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_22", code: "IV-22", name: "バーを越えながら前方かかえ込み(屈身)2回宙返り1回(3/2)ひねり下り(ロースリースバーガー1)", diff: "D", eg: 4, boxId: "HB_4_22", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_25", code: "IV-25", name: "後方屈身(伸身)宙返り(ひねりor1回ひねり)下り", diff: "A", eg: 4, boxId: "HB_4_25", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_25_HS", code: "IV-25(高)", name: "後方かかえ込み宙返り下り [高校規則A認定]", diff: "A", eg: 4, boxId: "HB_4_25", hsNote: "高校特別A難度", hsOnly: true, isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_26", code: "IV-26", name: "後方伸身宙返り2回(3/2)ひねり下り", diff: "B", eg: 4, boxId: "HB_4_26", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_27", code: "IV-27", name: "後方伸身宙返り3回(5/2)ひねり下り", diff: "C", eg: 4, boxId: "HB_4_27", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_32", code: "IV-32", name: "後方かかえ込み(屈身)2回宙返り下り", diff: "B", eg: 4, boxId: "HB_4_32", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_33", code: "IV-33", name: "後方かかえ込み2回宙返り1回ひねり下り(ツカハラ)", diff: "C", eg: 4, boxId: "HB_4_33", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_34", code: "IV-34", name: "後方かかえ込み2回宙返り2回ひねり下り", diff: "D", eg: 4, boxId: "HB_4_34", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_39", code: "IV-39", name: "後方伸身2回宙返り下り", diff: "C", eg: 4, boxId: "HB_4_39", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_40", code: "IV-40", name: "後方伸身2回宙返り1回ひねり下り", diff: "D", eg: 4, boxId: "HB_4_40", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_41", code: "IV-41", name: "後方伸身2回宙返り2回ひねり下り(ワタナベ)", diff: "E", eg: 4, boxId: "HB_4_41", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_42", code: "IV-42", name: "後方伸身2回宙返り3回ひねり下り(フェドルチェンコ)", diff: "F", eg: 4, boxId: "HB_4_42", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_48", code: "IV-48", name: "(バーを越えながら)後方かかえ込み3回宙返り下り(アンドリアノフ)(ホフマン)", diff: "F", eg: 4, boxId: "HB_4_48", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_50", code: "IV-50", name: "バーを越えながら、後方かかえ込み2回宙返り下り", diff: "B", eg: 4, boxId: "HB_4_50", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_51", code: "IV-51", name: "バーを越えながら、後方かかえ込み2回宙返り1回ひねり下り", diff: "C", eg: 4, boxId: "HB_4_51", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_52", code: "IV-52", name: "バーを越えながら、後方かかえ込み2回宙返り2回ひねり下り", diff: "D", eg: 4, boxId: "HB_4_52", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_54", code: "IV-54", name: "後方屈身3回宙返り下り(ファルダン)", diff: "G", eg: 4, boxId: "HB_4_54", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_57", code: "IV-57", name: "バーを越えながら、後方伸身2回宙返り下り", diff: "C", eg: 4, boxId: "HB_4_57", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_58", code: "IV-58", name: "バーを越えながら、後方伸身2回宙返り1回ひねり下り(ヘイデン)", diff: "D", eg: 4, boxId: "HB_4_58", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_59", code: "IV-59", name: "バーを越えながら、後方伸身2回宙返り2回(3/2)ひねり下り(フォーク)(バルベルデ)", diff: "E", eg: 4, boxId: "HB_4_59", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_60", code: "IV-60", name: "後方かかえ込み3回宙返り1回ひねり下り(ベーレ)", diff: "G", eg: 4, boxId: "HB_4_60", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_61", code: "IV-61", name: "大開脚(大伸身)とび越し(ひねり)下り", diff: "A", eg: 4, boxId: "HB_4_61", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_62", code: "IV-62", name: "大伸身とび越し1回(3/2)ひねり下り", diff: "B", eg: 4, boxId: "HB_4_62", isDismount: true, tags: ["dismount"] },
+      { id: "HB_4_64", code: "IV-64", name: "大伸身とび越し2回ひねり下り", diff: "D", eg: 4, boxId: "HB_4_64", isDismount: true, tags: ["dismount"] },
+    ]
+  };
+  // 2025採点規則PDFに合わせて技番号を修正した際の旧ID→新ID対応（保存データ移行用）
+  const SKILL_ID_REMAP_V3 = {"FX_1_5": "FX_1_3", "FX_1_10": "FX_1_9", "FX_1_11": "FX_1_10", "FX_3_15": "FX_3_16", "FX_3_16": "FX_3_6", "PH_2_70": "PH_2_71", "SR_2_96": "SR_2_95", "SR_2_136": "SR_2_137"};
+
+
+
+  const APPS = ["FX", "PH", "SR", "VT", "PB", "HB"];
+  const APP_NAMES = { FX: "ゆか", PH: "あん馬", SR: "つり輪", VT: "跳馬", PB: "平行棒", HB: "鉄棒" };
+  const STORAGE_KEY = "gymDScoreCalc.current.v2";
+  const PROFILES_KEY = "gymDScoreCalc.profiles.v2";
+  const VT_GROUPS = ["I", "II", "III", "IV", "V"];
+  // 2025-2028 FIG MAG 跳馬価値点一覧表（採点規則 日本語版 p.97）
+  const VAULT_GROUP_NAMES = {
+    I: "ひねりを伴う1回宙返り技",
+    II: "前転とび・前転前方1回宙返り・前方2回宙返り",
+    III: "側転とび・ツカハラ・後方2回宙返り",
+    IV: "ロンダート踏切でひねりを伴う1回宙返り",
+    V: "ロンダート踏切（単純ひねり有無）・2回宙返り"
+  };
+  const VAULT_MASTER = [
+    { code: "101", d: 2.4, group: "I", name: "前転とび前方かかえ込み宙返りひねり / 前転とびひねり後方かかえ込み宙返り（クエルボ）" },
+    { code: "102", d: 2.8, group: "I", name: "前転とび前方かかえ込み宙返り1回ひねり / クエルボひねり" },
+    { code: "103", d: 3.2, group: "I", name: "前転とび前方かかえ込み宙返り3/2ひねり / クエルボ1回ひねり（クロル）" },
+    { code: "104", d: 3.6, group: "I", name: "前転とび前方かかえ込み宙返り2回ひねり / クエルボ3/2ひねり（カンバス）" },
+    { code: "107", d: 2.8, group: "I", name: "前転とび前方屈身宙返りひねり / 屈身クエルボ" },
+    { code: "108", d: 3.2, group: "I", name: "前転とび前方屈身宙返り1回ひねり / 屈身クエルボひねり" },
+    { code: "109", d: 3.6, group: "I", name: "前転とび前方屈身宙返り3/2ひねり / 屈身クエルボ1回ひねり" },
+    { code: "113", d: 3.6, group: "I", name: "前転とび前方伸身宙返りひねり / 伸身クエルボ" },
+    { code: "114", d: 4.0, group: "I", name: "前転とび前方伸身宙返り1回ひねり / 伸身クエルボひねり" },
+    { code: "115", d: 4.4, group: "I", name: "前転とび前方伸身宙返り3/2ひねり / 伸身クエルボ1回ひねり（ロウ・ユン）" },
+    { code: "116", d: 4.8, group: "I", name: "前転とび前方伸身宙返り2回ひねり / 伸身クエルボ3/2ひねり" },
+    { code: "117", d: 5.2, group: "I", name: "前転とび前方伸身宙返り5/2ひねり（ヨー2）" },
+    { code: "118", d: 5.6, group: "I", name: "前転とび前方伸身宙返り3回ひねり（ヤン・ハクソン）" },
+    { code: "119", d: 2.4, group: "I", name: "側転とび1/4ひねり前方かかえ込み宙返りひねり（カサマツ） / ツカハラ1回ひねり" },
+    { code: "120", d: 2.8, group: "I", name: "ツカハラ3/2ひねり / カサマツひねり" },
+    { code: "121", d: 3.2, group: "I", name: "ツカハラ2回ひねり（バルビエリ）" },
+    { code: "122", d: 3.6, group: "I", name: "ツカハラ5/2ひねり" },
+    { code: "125", d: 3.6, group: "I", name: "伸身カサマツ / 伸身ツカハラ1回ひねり" },
+    { code: "126", d: 4.0, group: "I", name: "伸身カサマツひねり / 伸身ツカハラ3/2ひねり" },
+    { code: "127", d: 4.4, group: "I", name: "伸身カサマツ1回ひねり（アカピアン） / 伸身ツカハラ2回ひねり" },
+    { code: "131", d: 4.8, group: "I", name: "伸身カサマツ3/2ひねり（ドリッグス）" },
+    { code: "132", d: 5.2, group: "I", name: "伸身カサマツ2回ひねり（ロペス）" },
+    { code: "133", d: 5.6, group: "I", name: "伸身カサマツ5/2ひねり（ヨネクラ） / 伸身ツカハラ7/2ひねり" },
+    { code: "201", d: 1.2, group: "II", name: "前転とび" },
+    { code: "202", d: 1.4, group: "II", name: "前転とびひねり" },
+    { code: "203", d: 1.6, group: "II", name: "前転とび1回ひねり" },
+    { code: "204", d: 1.8, group: "II", name: "前転とび3/2ひねり" },
+    { code: "205", d: 2.0, group: "II", name: "前転とび2回ひねり" },
+    { code: "206", d: 2.2, group: "II", name: "前転とび5/2ひねり（ツィガンコフ）" },
+    { code: "207", d: 2.0, group: "II", name: "前転とび前方かかえ込み宙返り" },
+    { code: "213", d: 2.4, group: "II", name: "前転とび前方屈身宙返り" },
+    { code: "219", d: 3.2, group: "II", name: "前転とび前方伸身宙返り" },
+    { code: "225", d: 4.8, group: "II", name: "前転とび前方かかえ込み2回宙返り（ローチェ）" },
+    { code: "226", d: 5.2, group: "II", name: "ローチェひねり（ドラグレスク）" },
+    { code: "228", d: 5.2, group: "II", name: "前転とび前方かかえ込み宙返りひねり後方かかえ込み宙返り（ジマーマン）" },
+    { code: "231", d: 5.2, group: "II", name: "前転とび前方屈身2回宙返り（ブラニク）" },
+    { code: "232", d: 5.6, group: "II", name: "屈身ドラグレスク（リ・セグゥアン2）" },
+    { code: "301", d: 1.2, group: "III", name: "側転とび1/4ひねり" },
+    { code: "302", d: 1.4, group: "III", name: "側転とび3/4ひねり" },
+    { code: "303", d: 1.6, group: "III", name: "側転とび5/4ひねり" },
+    { code: "307", d: 1.8, group: "III", name: "側転とび1/4ひねり後方かかえ込み宙返り（ツカハラ）" },
+    { code: "308", d: 2.0, group: "III", name: "屈身ツカハラ" },
+    { code: "309", d: 2.0, group: "III", name: "ツカハラひねり" },
+    { code: "313", d: 2.8, group: "III", name: "伸身ツカハラ" },
+    { code: "314", d: 3.2, group: "III", name: "伸身ツカハラひねり" },
+    { code: "319", d: 4.8, group: "III", name: "ツカハラ後方かかえ込み宙返り（ヨー）" },
+    { code: "320", d: 5.2, group: "III", name: "屈身ツカハラ後方屈身宙返り（ルー・ユーフ）" },
+    { code: "321", d: 5.6, group: "III", name: "ツカハラ後方かかえ込み宙返り1回ひねり（リ・セグゥアン）" },
+    { code: "401", d: 2.4, group: "IV", name: "ユルチェンコ1回ひねり" },
+    { code: "402", d: 2.8, group: "IV", name: "ユルチェンコ3/2ひねり" },
+    { code: "403", d: 3.2, group: "IV", name: "ユルチェンコ2回ひねり" },
+    { code: "404", d: 3.6, group: "IV", name: "伸身ユルチェンコ1回ひねり" },
+    { code: "405", d: 4.0, group: "IV", name: "伸身ユルチェンコ3/2ひねり" },
+    { code: "406", d: 4.4, group: "IV", name: "伸身ユルチェンコ2回ひねり" },
+    { code: "407", d: 4.8, group: "IV", name: "伸身ユルチェンコ5/2ひねり（シューフェルト）" },
+    { code: "408", d: 5.2, group: "IV", name: "伸身ユルチェンコ3回ひねり（シライ/キム・ヒフン）" },
+    { code: "409", d: 5.6, group: "IV", name: "伸身ユルチェンコ7/2ひねり（シライ2）" },
+    { code: "413", d: 2.6, group: "IV", name: "ロンダート、ひねり前転とび前方かかえ込み宙返りひねり" },
+    { code: "414", d: 3.0, group: "IV", name: "ロンダート、ひねり前転とび前方屈身宙返りひねり（ネモフ）" },
+    { code: "415", d: 3.8, group: "IV", name: "ロンダート、ひねり前転とび前方伸身宙返りひねり（ハッチェオン）" },
+    { code: "416", d: 4.2, group: "IV", name: "ロンダート、ひねり前転とび前方伸身宙返り1回ひねり" },
+    { code: "417", d: 4.6, group: "IV", name: "ロンダート、ひねり前転とび前方伸身宙返り3/2ひねり" },
+    { code: "419", d: 5.0, group: "IV", name: "ロンダート、ひねり前転とび前方伸身宙返り2回ひねり" },
+    { code: "420", d: 5.4, group: "IV", name: "ロンダート、ひねり前転とび前方伸身宙返り5/2ひねり（リー・シャオペン）" },
+    { code: "501", d: 1.2, group: "V", name: "ロンダート、後転とび" },
+    { code: "502", d: 1.4, group: "V", name: "ロンダート、後転とびひねり" },
+    { code: "503", d: 1.6, group: "V", name: "ロンダート、後転とび1回ひねり" },
+    { code: "507", d: 1.8, group: "V", name: "ロンダート、後転とび後方かかえ込み宙返り（ユルチェンコ）" },
+    { code: "508", d: 2.0, group: "V", name: "ユルチェンコひねり" },
+    { code: "509", d: 2.0, group: "V", name: "屈身ユルチェンコ" },
+    { code: "510", d: 2.8, group: "V", name: "伸身ユルチェンコ" },
+    { code: "511", d: 3.2, group: "V", name: "伸身ユルチェンコひねり" },
+    { code: "513", d: 1.4, group: "V", name: "ロンダート、ひねり前転とび" },
+    { code: "514", d: 1.6, group: "V", name: "ロンダート、ひねり前転とびひねり" },
+    { code: "515", d: 1.8, group: "V", name: "ロンダート、ひねり前転とび1回ひねり" },
+    { code: "516", d: 2.2, group: "V", name: "ロンダート、ひねり前転とび前方かかえ込み宙返り" },
+    { code: "517", d: 2.6, group: "V", name: "ロンダート、ひねり前転とび前方屈身宙返り" },
+    { code: "518", d: 3.4, group: "V", name: "ロンダート、ひねり前転とび前方伸身宙返り" },
+    { code: "519", d: 4.8, group: "V", name: "ユルチェンコ後方かかえ込み宙返り（メリサニディス）" },
+    { code: "520", d: 5.2, group: "V", name: "屈身メリサニディス（ヤン・ウェイ）" },
+    { code: "521", d: 5.0, group: "V", name: "ロンダート、ひねり前転とび前方かかえ込み2回宙返り" },
+  ];
+
+
+  let ruleMode = "FIG"; // "FIG" | "HS2026"
+  let currentApp = "FX";
+  const routines = { FX: [], PH: [], SR: [], PB: [], HB: [] };
+  const stickByApp = { FX: false, PH: false, SR: false, PB: false, HB: false };
+  let vaults = [{ code: "", name: "", group: "", d: "" }, { code: "", name: "", group: "", d: "" }];
+  let vtMode = "single"; // "single"(個人・団体 1本) | "final"(種目別決勝 2本平均)
+  let athleteName = "";
+  let compName = "";
+  let routine = routines.FX;
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function snapshot() {
+    return {
+      skillVer: 3, ruleMode, athleteName, compName, vtMode, stickByApp: { ...stickByApp },
+      vaults: vaults.map(v => ({ ...v })),
+      routines: Object.fromEntries(Object.entries(routines).map(([k, arr]) =>
+        [k, arr.map(r => ({ id: r.skill.id, c: !!r.connectedToNext }))]))
+    };
+  }
+
+  function applySnapshot(data) {
+    if (!data || typeof data !== "object") return false;
+    if (data.ruleMode === "FIG" || data.ruleMode === "HS2026") ruleMode = data.ruleMode;
+    athleteName = typeof data.athleteName === "string" ? data.athleteName : "";
+    compName = typeof data.compName === "string" ? data.compName : "";
+    vtMode = data.vtMode === "final" ? "final" : "single";
+    vaults = [0, 1].map(i => {
+      const v = (Array.isArray(data.vaults) && data.vaults[i]) || {};
+      const m = VAULT_MASTER.find(x => x.code === String(v.code || ""));
+      if (m) return { code: m.code, name: m.name, group: m.group, d: String(m.d) };
+      return {
+        code: v.code === "manual" ? "manual" : "",
+        name: String(v.name || ""),
+        group: VT_GROUPS.includes(v.group) ? v.group : "",
+        d: String(v.d || "")
+      };
+    });
+    Object.keys(stickByApp).forEach(k => { stickByApp[k] = !!(data.stickByApp && data.stickByApp[k]); });
+    Object.keys(routines).forEach(k => {
+      const arr = (data.routines && Array.isArray(data.routines[k])) ? data.routines[k] : [];
+      const needRemap = data.skillVer !== 3;
+      const list = arr.map(r => {
+        let id = r && r.id;
+        if (needRemap && id && Object.prototype.hasOwnProperty.call(SKILL_ID_REMAP_V3, id)) id = SKILL_ID_REMAP_V3[id];
+        const skill = id ? SKILL_MASTER[k].find(sk => sk.id === id) : null;
+        return skill ? { uid: Date.now() + Math.random(), skill, connectedToNext: !!r.c } : null;
+      }).filter(Boolean);
+      if (list.length) list[list.length - 1].connectedToNext = false;
+      routines[k].length = 0;
+      routines[k].push(...list);
+    });
+    return true;
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...snapshot(), currentApp }));
+    } catch (e) { /* 保存不可環境では無視 */ }
+  }
+
+  function loadState() {
+    try {
+      const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (!data) return;
+      applySnapshot(data);
+      if (APPS.includes(data.currentApp)) currentApp = data.currentApp;
+    } catch (e) { /* 破損データは無視 */ }
+  }
+
+  // ===== 保存データ（選手名・大会名ごと） =====
+  function getProfiles() {
+    try {
+      const p = JSON.parse(localStorage.getItem(PROFILES_KEY) || "{}");
+      return (p && typeof p === "object" && !Array.isArray(p)) ? p : {};
+    } catch (e) { return {}; }
+  }
+
+  function setProfiles(p) {
+    try { localStorage.setItem(PROFILES_KEY, JSON.stringify(p)); }
+    catch (e) { alert("端末への保存に失敗しました（プライベートブラウズ等では保存できない場合があります）。"); }
+  }
+
+  function profileKey(name, comp) {
+    return `${name || "(選手名なし)"} ／ ${comp || "(大会名なし)"}`;
+  }
+
+  function saveProfile() {
+    const key = profileKey(athleteName.trim(), compName.trim());
+    const profiles = getProfiles();
+    if (profiles[key] && !confirm(`「${key}」を上書き保存しますか？`)) return;
+    profiles[key] = { savedAt: new Date().toISOString(), data: snapshot() };
+    setProfiles(profiles);
+    renderProfiles(key);
+    flashMsg(`「${key}」を保存しました`);
+  }
+
+  function loadProfile() {
+    const key = document.getElementById("profile-select").value;
+    const prof = getProfiles()[key];
+    if (!prof) return;
+    if (!confirm(`「${key}」を読み込みます。現在の入力内容は置き換わります。よろしいですか？`)) return;
+    applySnapshot(prof.data);
+    syncInputs();
+    setRuleMode(ruleMode);
+    selectApparatus(currentApp);
+    flashMsg(`「${key}」を読み込みました`);
+  }
+
+  function deleteProfile() {
+    const key = document.getElementById("profile-select").value;
+    const profiles = getProfiles();
+    if (!profiles[key]) return;
+    if (!confirm(`「${key}」を削除しますか？（元に戻せません）`)) return;
+    delete profiles[key];
+    setProfiles(profiles);
+    renderProfiles();
+    flashMsg(`「${key}」を削除しました`);
+  }
+
+  function renderProfiles(selectKey) {
+    const sel = document.getElementById("profile-select");
+    const profiles = getProfiles();
+    const keys = Object.keys(profiles).sort((x, y) => (profiles[y].savedAt || "").localeCompare(profiles[x].savedAt || ""));
+    sel.innerHTML = keys.length
+      ? keys.map(k => {
+          const dt = profiles[k].savedAt ? new Date(profiles[k].savedAt) : null;
+          const when = dt ? ` (${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")})` : "";
+          return `<option value="${escapeHtml(k)}">${escapeHtml(k + when)}</option>`;
+        }).join("")
+      : `<option value="">保存データはありません</option>`;
+    if (selectKey && profiles[selectKey]) sel.value = selectKey;
+  }
+
+  function exportJSON() {
+    const payload = { format: "gym-dscore-calc", version: 2, exportedAt: new Date().toISOString(), current: snapshot(), profiles: getProfiles() };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    const base = [athleteName.trim(), compName.trim()].filter(Boolean).join("_") || "演技構成";
+    a.href = URL.createObjectURL(blob);
+    a.download = `Dスコア_${base.replace(/[\\/:*?"<>|]/g, "-")}.json`;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+
+  function importJSON(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if (!data || data.format !== "gym-dscore-calc") throw new Error("format");
+        let added = 0;
+        if (data.profiles && typeof data.profiles === "object") {
+          const profiles = getProfiles();
+          Object.entries(data.profiles).forEach(([k, v]) => { if (v && v.data) { profiles[k] = v; added++; } });
+          setProfiles(profiles);
+        }
+        if (data.current && confirm("ファイル内の演技構成を現在の画面に読み込みますか？（キャンセルすると保存データ一覧への追加のみ行います）")) {
+          applySnapshot(data.current);
+          syncInputs();
+          setRuleMode(ruleMode);
+          selectApparatus(currentApp);
+        }
+        renderProfiles();
+        flashMsg(`インポート完了（保存データ ${added} 件）`);
+      } catch (e) {
+        alert("このファイルは読み込めませんでした。本アプリでエクスポートしたJSONファイルを選択してください。");
+      }
+      input.value = "";
+    };
+    reader.readAsText(file);
+  }
+
+  function flashMsg(msg) {
+    const el = document.getElementById("profile-msg");
+    el.textContent = msg;
+    clearTimeout(flashMsg._t);
+    flashMsg._t = setTimeout(() => { el.textContent = ""; }, 3000);
+  }
+
+  function syncInputs() {
+    document.getElementById("athlete-name").value = athleteName;
+    document.getElementById("comp-name").value = compName;
+    [0, 1].forEach(i => {
+      const hasLegacy = !vaults[i].code && (vaults[i].name || vaults[i].d);
+      if (hasLegacy) vaults[i].code = "manual";
+      document.getElementById(`vt-sel-${i}`).value = vaults[i].code || "";
+      document.getElementById(`vt-name-${i}`).value = vaults[i].name;
+      document.getElementById(`vt-group-${i}`).value = vaults[i].group;
+      document.getElementById(`vt-d-${i}`).value = vaults[i].d;
+    });
+  }
+
+  function setMeta(field, value) {
+    if (field === "athlete") athleteName = value;
+    if (field === "comp") compName = value;
+    saveState();
+  }
+
+  function setRuleMode(mode) {
+    ruleMode = mode;
+    document.getElementById("btn-fig").classList.toggle("active", mode === "FIG");
+    document.getElementById("btn-hs").classList.toggle("active", mode === "HS2026");
+    document.getElementById("label-bonus").textContent = mode === "HS2026" ? "着地+高校加点" : "着地止め";
+    renderAll();
+  }
+
+  function selectApparatus(app) {
+    currentApp = app;
+    if (app !== "VT") routine = routines[app];
+    document.querySelectorAll(".app-tab").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.app === app);
+    });
+    const isVT = app === "VT";
+    ["card-eg", "card-routine", "card-pool"].forEach(id => {
+      document.getElementById(id).style.display = isVT ? "none" : "";
+    });
+    document.getElementById("card-vault").style.display = isVT ? "" : "none";
+    document.getElementById("stick-wrapper").style.display = (app === "PH") ? "none" : "flex";
+    if (!isVT) document.getElementById("stick-bonus").checked = !!stickByApp[app];
+    renderAll();
+  }
+
+  function setStick(checked) {
+    if (currentApp !== "VT") stickByApp[currentApp] = checked;
+    renderAll();
+  }
+
+  function addSkill(skillId) {
+    const skill = SKILL_MASTER[currentApp].find(s => s.id === skillId);
+    if (!skill) return;
+    routine.push({
+      uid: Date.now() + Math.random(),
+      skill,
+      connectedToNext: false
+    });
+    renderAll();
+  }
+
+  function removeSkill(index) {
+    routine.splice(index, 1);
+    if (routine.length > 0) routine[routine.length - 1].connectedToNext = false;
+    renderAll();
+  }
+
+  function moveSkill(index, dir) {
+    const target = index + dir;
+    if (target < 0 || target >= routine.length) return;
+    const temp = routine[index];
+    routine[index] = routine[target];
+    routine[target] = temp;
+    routine.forEach((r, idx) => {
+      if (idx === routine.length - 1) r.connectedToNext = false;
+    });
+    renderAll();
+  }
+
+  function toggleConnection(index) {
+    if (index < routine.length - 1) {
+      routine[index].connectedToNext = !routine[index].connectedToNext;
+      renderAll();
+    }
+  }
+
+  function clearRoutine() {
+    if (routine.length && !confirm(`${APP_NAMES[currentApp]}の構成をすべて消去しますか？`)) return;
+    routine.length = 0;
+    renderAll();
+  }
+
+  // ===== 跳馬 =====
+  function parseVaultD(v) {
+    const n = parseFloat(String(v).replace(/[^0-9.]/g, ""));
+    return isFinite(n) && n > 0 && n < 10 ? Math.round(n * 10) / 10 : 0;
+  }
+
+  // 高校男子2026: 価値点5.2以上 +0.1、5.6以上 +0.2
+  function vaultHsBonus(d) {
+    if (ruleMode !== "HS2026") return 0;
+    if (d >= 5.6) return 0.2;
+    if (d >= 5.2) return 0.1;
+    return 0;
+  }
+
+  function calculateVault() {
+    const alerts = [];
+    const infos = [];
+    const v = vaults.map(x => {
+      const d = parseVaultD(x.d);
+      const bonus = d > 0 ? vaultHsBonus(d) : 0;
+      const code = (x.code && x.code !== "manual") ? x.code : "";
+      return { code, name: x.name, group: x.group, d, bonus, score: Math.round((d + bonus) * 10) / 10, zero: false };
+    });
+    const used = vtMode === "final" ? v : [v[0]];
+    let dv = 0, bonus = 0, total = 0, nd = 0;
+    let sameGroup = false, sameVault = false;
+
+    if (vtMode === "single") {
+      dv = v[0].d; bonus = v[0].bonus; total = v[0].score;
+      if (!v[0].d) infos.push("跳馬: 実施する跳越技を選択してください（団体・個人総合は1本）。");
+    } else {
+      if (v[0].d && parseVaultD(vaults[1].d)) {
+        // 13-2-2条7h: 1本目と同じ技を2本目も行った場合は0点
+        const sameName = v[0].name.trim() && v[0].name.trim() === v[1].name.trim();
+        if ((v[0].code && v[0].code === v[1].code) || (!v[0].code && !v[1].code && sameName)) {
+          sameVault = true;
+          v[1].zero = true;
+          v[1].d = 0; v[1].bonus = 0; v[1].score = 0;
+          alerts.push("跳馬 種目別決勝: 2本目が1本目と同じ跳越技のため、2本目は0点になります（13-2-2条7h）。");
+        }
+        dv = Math.round(((v[0].d + v[1].d) / 2) * 1000) / 1000;
+        bonus = Math.round(((v[0].bonus + v[1].bonus) / 2) * 1000) / 1000;
+        total = Math.round(((v[0].score + v[1].score) / 2) * 1000) / 1000;
+        if (!sameVault && v[0].group && v[1].group && v[0].group === v[1].group) {
+          sameGroup = true;
+          nd = 2.0;
+          alerts.push("跳馬 種目別決勝: 1本目と2本目が同じグループのため、2本目の得点から -2.00 の減点が適用されます（13-3条・異なるグループの跳越が必須）。");
+        } else if (!sameVault && (!v[0].group || !v[1].group)) {
+          infos.push("跳馬 種目別決勝: 2本は異なるグループであることが必要です。各跳越のグループを選択してください。");
+        }
+      } else {
+        infos.push("跳馬 種目別決勝: 1本目・2本目の跳越技を選ぶと2本平均を計算します（2本は異なるグループ）。");
+      }
+    }
+    if (ruleMode === "HS2026") infos.push("高校男子2026: 跳馬は価値点5.2以上で +0.1、5.6以上で +0.2 を加点します。");
+    return { vaults: v, used, mode: vtMode, dv, bonus, total, nd, sameGroup, sameVault, alerts, infos };
+  }
+
+  function updateVault(i, field, value) {
+    vaults[i][field] = value;
+    renderAll();
+  }
+
+  function selectVault(i, code) {
+    const m = VAULT_MASTER.find(x => x.code === code);
+    if (m) {
+      vaults[i] = { code: m.code, name: m.name, group: m.group, d: String(m.d) };
+    } else if (code === "manual") {
+      vaults[i] = { code: "manual", name: "", group: "", d: "" };
+    } else {
+      vaults[i] = { code: "", name: "", group: "", d: "" };
+    }
+    syncInputs();
+    renderAll();
+  }
+
+  function buildVaultOptions() {
+    const opts = ['<option value="">— 跳越技を選択 —</option>'];
+    VT_GROUPS.forEach(g => {
+      opts.push(`<optgroup label="グループ${g}: ${VAULT_GROUP_NAMES[g]}">`);
+      VAULT_MASTER.filter(v => v.group === g).forEach(v => {
+        opts.push(`<option value="${v.code}">${v.code}  ${v.d.toFixed(1)}  ${escapeHtml(v.name)}</option>`);
+      });
+      opts.push("</optgroup>");
+    });
+    opts.push('<option value="manual">その他（手入力）</option>');
+    [0, 1].forEach(i => { document.getElementById(`vt-sel-${i}`).innerHTML = opts.join(""); });
+  }
+
+  function setVtMode(mode) {
+    vtMode = mode;
+    renderAll();
+  }
+
+  // 2025FIG ＆ 2026高校男子 採点判定エンジン
+  function calculateDScore(app = currentApp, rt = routines[app], stickChecked = !!stickByApp[app]) {
+    const MAX_ELEMENTS = 8;
+    const MAX_PER_EG = 4; // 6-1条: 同一グループから最大4技まで
+    const alerts = [];
+    const infos = [];
+
+    const items = rt.map((entry, idx) => {
+      let effDiff = entry.skill.diff;
+      if (ruleMode === "HS2026" && entry.skill.hsDiff) {
+        effDiff = entry.skill.hsDiff;
+      }
+      return {
+        ...entry,
+        index: idx,
+        effDiff,
+        upgraded: false,
+        invalidReason: null,
+        isCounted: false,
+        hsBonus: 0
+      };
+    });
+
+    // 動的格上げルール適用
+    for (let i = 0; i < items.length - 1; i++) {
+      const curr = items[i];
+      const next = items[i + 1];
+      // つり輪 12-2条2-5h: ヤマワキまたはジョナサンから直接後ろ振り上がり倒立(2秒)で前者が1段階格上げ
+      if (app === "SR" && curr.connectedToNext &&
+          curr.skill.tags.includes("yamawaki_jonasson") &&
+          next.skill.tags.includes("bwd_uprise_hdst")) {
+        curr.effDiff = stepDiff(curr.effDiff, 1);
+        curr.upgraded = true;
+        infos.push(`つり輪特例: 「${curr.skill.name}」から直接後ろ振り上がり倒立に接続したため、${curr.effDiff}難度へ格上げされました。`);
+      }
+      // 平行棒 14-2条2-3b: 単棒縦向き倒立になる技からヒーリー系に接続した場合、双方が1段階格上げ
+      if (app === "PB" && curr.connectedToNext &&
+          curr.skill.tags.includes("one_rail_hdst") &&
+          next.skill.tags.includes("healy")) {
+        curr.effDiff = stepDiff(curr.effDiff, 1);
+        curr.upgraded = true;
+        next.effDiff = stepDiff(next.effDiff, 1);
+        next.upgraded = true;
+        infos.push(`平行棒特例: 単棒縦向き倒立技からヒーリー系に接続したため、双方が1段階格上げされました。`);
+      }
+    }
+
+    // Step 1: 重複技・種目別繰り返し上限の検証
+    const seenBoxes = new Set();
+    let fxStrengthCount = 0;
+    let fxCircleCount = 0;
+    let phRussianTotal = 0, phRussianEnd = 0, phRussianPommel = 0;
+    let phHdstCount = 0, phCrossTravel33 = 0, phRussianTravel = 0, phSpindleCount = 0;
+    let srConsecutiveStrength = 0;
+    const srPoseByGroup = { 2: new Set(), 3: new Set() };
+    let pbGiantHdst = 0, pbFelgeHdst = 0, pbUpriseHdst = 0;
+    let hbAdlerCount = 0, hbFlightCount = 0, hbRybalkoCount = 0;
+    const hbFlightFamilyCount = {};
+
+    items.forEach((item) => {
+      const s = item.skill;
+
+      // 基本の同一番号・同一枠重複チェック
+      if (ruleMode === "HS2026" && app === "PH" && (s.tags.includes("hs_scissor_1") || s.tags.includes("hs_scissor_25"))) {
+        if (seenBoxes.has(s.id)) {
+          item.invalidReason = "同一方向の重複無効";
+          return;
+        }
+        seenBoxes.add(s.id);
+      } else {
+        if (seenBoxes.has(s.boxId)) {
+          item.invalidReason = "同一技重複無効";
+          return;
+        }
+        seenBoxes.add(s.boxId);
+      }
+
+      // ゆか 10-2条2-7: 力技1技まで、旋回・ロシアン系1技まで
+      if (app === "FX") {
+        if (s.tags.includes("strength")) {
+          if (fxStrengthCount >= 1) { item.invalidReason = "力技上限(1技)超過"; return; }
+          fxStrengthCount++;
+        }
+        if (s.tags.includes("circle")) {
+          if (fxCircleCount >= 1) { item.invalidReason = "旋回・ロシアン上限(1技)超過"; return; }
+          fxCircleCount++;
+        }
+      }
+
+      // あん馬 11-2条2-3: 特別な繰り返し制限
+      if (app === "PH") {
+        if (s.tags.includes("russian")) {
+          if (phRussianTotal >= 2) { item.invalidReason = "ロシアン上限(2回)超過"; return; }
+          if (s.tags.includes("russian_end") && phRussianEnd >= 1) { item.invalidReason = "馬端ロシアン重複無効"; return; }
+          if (s.tags.includes("russian_pommel") && phRussianPommel >= 1) { item.invalidReason = "あん部ロシアン重複無効"; return; }
+          phRussianTotal++;
+          if (s.tags.includes("russian_end")) phRussianEnd++;
+          if (s.tags.includes("russian_pommel")) phRussianPommel++;
+        }
+        if (s.tags.includes("ph_hdst") && !s.isDismount) {
+          if (phHdstCount >= 2) { item.invalidReason = "倒立経過技上限(2回)超過"; return; }
+          phHdstCount++;
+        }
+        if (s.tags.includes("cross_travel_33")) {
+          if (phCrossTravel33 >= 2) { item.invalidReason = "縦向き3/3移動上限(2回)超過"; return; }
+          phCrossTravel33++;
+        }
+        if (s.tags.includes("russian_travel")) {
+          if (phRussianTravel >= 2) { item.invalidReason = "移動ロシアン上限(2回)超過"; return; }
+          phRussianTravel++;
+        }
+        if (s.tags.includes("spindle")) {
+          if (phSpindleCount >= 2) { item.invalidReason = "シュピンデル上限(2回)超過"; return; }
+          phSpindleCount++;
+        }
+      }
+
+      // つり輪 12-2条2-3 & 4: EG II・IIIの連続3回制限、同一終末姿勢の力静止技制限
+      if (app === "SR") {
+        if (s.eg === 2 || s.eg === 3) {
+          if (srConsecutiveStrength >= 3) {
+            item.invalidReason = "EG II/III 4連続無効(間にEG IのB以上必要)";
+            return;
+          }
+          srConsecutiveStrength++;
+        } else if (s.eg === 1 && DIFF_VALUES[item.effDiff] >= 0.2) {
+          srConsecutiveStrength = 0;
+        }
+
+        if (s.holdPose && (s.eg === 2 || s.eg === 3)) {
+          if (srPoseByGroup[s.eg].has(s.holdPose)) {
+            item.invalidReason = `同EG内の同一静止姿勢(${s.holdPose})重複無効`;
+            return;
+          }
+          srPoseByGroup[s.eg].add(s.holdPose);
+        }
+      }
+
+      // 平行棒 14-2条2-4: 倒立系上限
+      if (app === "PB") {
+        if (s.tags.includes("giant_hdst")) {
+          if (pbGiantHdst >= 2) { item.invalidReason = "後方車輪倒立上限(2回)超過"; return; }
+          pbGiantHdst++;
+        }
+        if (s.tags.includes("felge_hdst")) {
+          if (pbFelgeHdst >= 2) { item.invalidReason = "棒下倒立上限(2回)超過"; return; }
+          pbFelgeHdst++;
+        }
+        if (s.tags.includes("uprise_hdst")) {
+          if (pbUpriseHdst >= 2) { item.invalidReason = "前振り倒立上限(2回)超過"; return; }
+          pbUpriseHdst++;
+        }
+      }
+
+      // 鉄棒 15-2条2-5 & 6: アドラー最大2回、同系手放し最大2回、手放し上限、同系ひねり1回
+      if (app === "HB") {
+        if (s.tags.includes("adler")) {
+          if (hbAdlerCount >= 2) { item.invalidReason = "アドラー系上限(2回)超過"; return; }
+          hbAdlerCount++;
+        }
+        if (s.tags.includes("rybalko_family")) {
+          if (hbRybalkoCount >= 1) { item.invalidReason = "同系とびひねり重複無効"; return; }
+          hbRybalkoCount++;
+        }
+        if (s.eg === 2) {
+          const fam = s.flightFamily || s.id;
+          hbFlightFamilyCount[fam] = (hbFlightFamilyCount[fam] || 0) + 1;
+          if (hbFlightFamilyCount[fam] > 2) {
+            item.invalidReason = "同系統手放し上限(2回)超過";
+            return;
+          }
+          hbFlightCount++;
+        }
+      }
+    });
+
+    // 鉄棒の手放し技5技目制限チェック（2つの手放し技の直接連続がある場合のみ5技目可）
+    if (app === "HB" && hbFlightCount >= 5) {
+      let hasDirectFlightConn = false;
+      for (let i = 0; i < items.length - 1; i++) {
+        if (!items[i].invalidReason && !items[i + 1].invalidReason &&
+            items[i].connectedToNext && items[i].skill.eg === 2 && items[i + 1].skill.eg === 2) {
+          hasDirectFlightConn = true;
+          break;
+        }
+      }
+      if (!hasDirectFlightConn) {
+        let fSeen = 0;
+        items.forEach(item => {
+          if (!item.invalidReason && item.skill.eg === 2) {
+            fSeen++;
+            if (fSeen >= 5) item.invalidReason = "直接連続なしの手放し5技目無効";
+          }
+        });
+      }
+    }
+
+    const validItems = items.filter(i => !i.invalidReason);
+
+    // Step 2: 採用8技の選出（終末技最優先 + 難度降順 + 同一グループ最大4技制限 + 未充足EG優先タイブレーク）
+    let dismountItem = null;
+    if (validItems.length > 0) {
+      const lastValid = validItems[validItems.length - 1];
+      if (app === "FX") {
+        if (lastValid.skill.tags.includes("salto")) {
+          dismountItem = lastValid;
+        }
+      } else {
+        if (lastValid.skill.isDismount) {
+          dismountItem = lastValid;
+        }
+      }
+    }
+
+    const countedSet = new Set();
+    const egCountMap = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    const coveredEGs = new Set();
+
+    if (dismountItem) {
+      countedSet.add(dismountItem);
+      egCountMap[dismountItem.skill.eg]++;
+      coveredEGs.add(dismountItem.skill.eg);
+    }
+
+    const remaining = validItems.filter(i => i !== dismountItem);
+    remaining.sort((a, b) => DIFF_VALUES[b.effDiff] - DIFF_VALUES[a.effDiff]);
+
+    while (countedSet.size < MAX_ELEMENTS && remaining.length > 0) {
+      const eligible = remaining.filter(i => egCountMap[i.skill.eg] < MAX_PER_EG);
+      if (eligible.length === 0) break;
+
+      const topVal = DIFF_VALUES[eligible[0].effDiff];
+      const sameValGroup = eligible.filter(i => DIFF_VALUES[i.effDiff] === topVal);
+
+      sameValGroup.sort((a, b) => {
+        const aNew = !coveredEGs.has(a.skill.eg) ? 1 : 0;
+        const bNew = !coveredEGs.has(b.skill.eg) ? 1 : 0;
+        return bNew - aNew;
+      });
+
+      const chosen = sameValGroup[0];
+      countedSet.add(chosen);
+      egCountMap[chosen.skill.eg]++;
+      coveredEGs.add(chosen.skill.eg);
+      remaining.splice(remaining.indexOf(chosen), 1);
+    }
+
+    items.forEach(i => {
+      if (countedSet.has(i)) i.isCounted = true;
+    });
+
+    // 難度価値 (DV) 合計
+    let dv = 0;
+    countedSet.forEach(i => {
+      dv += DIFF_VALUES[i.effDiff];
+    });
+
+    // Step 3: 要求グループ (CR) 判定 (7-2条: 採用8技内が対象)
+    const egScores = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    const maxDiffByEG = { 1: 0, 2: 0, 3: 0, 4: 0 };
+
+    countedSet.forEach(i => {
+      const eg = i.skill.eg;
+      const val = DIFF_VALUES[i.effDiff];
+      if (val > maxDiffByEG[eg]) maxDiffByEG[eg] = val;
+    });
+
+    const nonDismountEGs = (app === "FX") ? [1, 2, 3, 4] : [1, 2, 3];
+    nonDismountEGs.forEach(eg => {
+      if (maxDiffByEG[eg] > 0) {
+        if (eg === 1) {
+          egScores[eg] = 0.5;
+        } else {
+          egScores[eg] = (maxDiffByEG[eg] >= 0.4) ? 0.5 : 0.3;
+        }
+      }
+    });
+
+    if (app !== "FX" && dismountItem && dismountItem.isCounted) {
+      egScores[4] = DIFF_VALUES[dismountItem.effDiff];
+    }
+
+    const cr = egScores[1] + egScores[2] + egScores[3] + egScores[4];
+
+    // Step 4: 組合せ加点 (CV) 判定 (採用8技内に入っていることが条件)
+    let rawCv = 0;
+    for (let i = 0; i < items.length - 1; i++) {
+      if (!items[i].connectedToNext) continue;
+      const curr = items[i];
+      const next = items[i + 1];
+      if (curr.invalidReason || next.invalidReason) continue;
+      if (!curr.isCounted || !next.isCounted) continue;
+
+      const v1 = DIFF_VALUES[curr.effDiff];
+      const v2 = DIFF_VALUES[next.effDiff];
+
+      if (app === "FX") {
+        const bothSalto = curr.skill.tags.includes("salto") && next.skill.tags.includes("salto");
+        const isFwd1 = curr.skill.tags.includes("forward");
+        const isFwd2 = next.skill.tags.includes("forward");
+        const isBwd1 = curr.skill.tags.includes("backward");
+        const isBwd2 = next.skill.tags.includes("backward");
+        const isReboundReverse = (isFwd1 && isBwd2) || (isBwd1 && isFwd2);
+        const bothSingleTwist = curr.skill.tags.includes("single_twist") && next.skill.tags.includes("single_twist");
+
+        if (bothSalto && !isReboundReverse && !bothSingleTwist) {
+          if (v1 >= 0.4 && v2 >= 0.4) {
+            rawCv += 0.2;
+          } else if ((v1 >= 0.4 && (v2 === 0.2 || v2 === 0.3)) || ((v1 === 0.2 || v1 === 0.3) && v2 >= 0.4)) {
+            rawCv += 0.1;
+          }
+        }
+      } else if (app === "HB") {
+        const eg1 = curr.skill.eg;
+        const eg2 = next.skill.eg;
+        if (eg1 === 2 && eg2 === 2) {
+          if ((v1 >= 0.4 && v2 >= 0.5) || (v1 >= 0.5 && v2 >= 0.4)) rawCv += 0.2;
+          else if ((v1 === 0.3 && v2 >= 0.4) || (v1 >= 0.4 && v2 === 0.3) || (v1 === 0.4 && v2 === 0.4)) rawCv += 0.1;
+        } else if ((eg1 === 2 && (eg2 === 1 || eg2 === 3)) || ((eg1 === 1 || eg1 === 3) && eg2 === 2)) {
+          if ((v1 >= 0.4 && v2 >= 0.5) || (v1 >= 0.5 && v2 >= 0.4)) rawCv += 0.2;
+          else if (v1 >= 0.4 && v2 >= 0.4) rawCv += 0.1;
+        }
+      }
+    }
+
+    // Step 5: 着地止め加点 (7-2条9) & 高校男子特別加点 (2026規則2項)
+    let stickBonus = 0;
+
+    if (stickChecked && app !== "PH" && dismountItem && dismountItem.isCounted && DIFF_VALUES[dismountItem.effDiff] >= 0.3) {
+      stickBonus = 0.1;
+    }
+
+    let hsExtraBonus = 0;
+    if (ruleMode === "HS2026") {
+      countedSet.forEach(item => {
+        const d = item.effDiff;
+        const eg = item.skill.eg;
+        let b = 0;
+        if (app === "FX") {
+          if (d === "F") b = 0.1;
+          else if (DIFF_VALUES[d] >= 0.7) b = 0.2;
+        } else if (app === "PH" || app === "PB") {
+          if (DIFF_VALUES[d] >= 0.5) b = 0.1;
+        } else if (app === "SR") {
+          if (eg === 2 || eg === 3) {
+            if (d === "C" || d === "D") b = 0.1;
+            else if (DIFF_VALUES[d] >= 0.5) b = 0.2;
+          }
+        } else if (app === "HB") {
+          if (eg === 2 && DIFF_VALUES[d] >= 0.6) b = 0.2;
+        }
+        item.hsBonus = b;
+        hsExtraBonus += b;
+      });
+
+      if (app === "HB" && rawCv > 0) {
+        hsExtraBonus += rawCv;
+      }
+    }
+
+    // Step 6: ニュートラルディダクション (ND) チェック
+    let nd = 0;
+    if (validItems.length > 0) {
+      const shortNdTable = { 5: 3.0, 4: 4.0, 3: 5.0, 2: 6.0, 1: 7.0 };
+      if (validItems.length < 6) {
+        const sNd = shortNdTable[validItems.length] || 0;
+        nd += sNd;
+        alerts.push(`短演技減点: 有効技数が ${validItems.length} 技のため、決定点から ND -${sNd.toFixed(1)} が適用されます。`);
+      }
+
+      if (app === "FX") {
+        const hasDoubleSaltoDismount = dismountItem && dismountItem.isCounted && dismountItem.skill.tags.includes("double_salto");
+        if (!hasDoubleSaltoDismount) {
+          const fxDismountNd = (ruleMode === "HS2026") ? 0.1 : 0.3;
+          nd += fxDismountNd;
+          alerts.push(`ゆか終末技要件: 採用8技内の終末技が2回宙返りではないため ND -${fxDismountNd.toFixed(1)}。`);
+        }
+        const hasScale = validItems.some(i => i.skill.tags.includes("scale"));
+        if (!hasScale) {
+          nd += 0.3;
+          alerts.push(`ゆか構成要件: 片足平均立ち(EG I-61/62)が含まれていないため ND -0.3。`);
+        }
+      } else {
+        if (!dismountItem) {
+          alerts.push(`終末技未配置: 演技の最後にグループIV（終末技）が配置されていません。`);
+        }
+      }
+
+      if (app === "SR") {
+        const hasSwingHdst = Array.from(countedSet).some(i => i.skill.tags.includes("swing_hdst"));
+        if (!hasSwingHdst) {
+          nd += 0.5;
+          alerts.push(`つり輪構成要件: 採用8技内に振動倒立技(2秒静止)が含まれていないため ND -0.5。`);
+        }
+      }
+    }
+
+    dv = Math.round(dv * 10) / 10;
+    const crRounded = Math.round(cr * 10) / 10;
+    const cvRounded = Math.round(rawCv * 10) / 10;
+    const bonusRounded = Math.round((stickBonus + hsExtraBonus) * 10) / 10;
+    const total = Math.round((dv + crRounded + cvRounded + bonusRounded) * 10) / 10;
+    const ndRounded = Math.round(nd * 10) / 10;
+
+    return {
+      items,
+      countedCount: countedSet.size,
+      dv,
+      cr: crRounded,
+      cv: cvRounded,
+      bonus: bonusRounded,
+      total,
+      nd: ndRounded,
+      egScores,
+      alerts,
+      infos
+    };
+  }
+
+  function renderSkillPool() {
+    const poolEl = document.getElementById("skill-pool");
+    const jrLegend = document.getElementById("jr-legend");
+    const egFilter = document.getElementById("eg-filter").value;
+    const diffFilter = document.getElementById("diff-filter").value;
+    const keyword = document.getElementById("search-input").value.trim().toLowerCase();
+
+    const list = SKILL_MASTER[currentApp].filter(s => {
+      if (s.hsOnly && ruleMode !== "HS2026") return false;
+      const dispDiff = (ruleMode === "HS2026" && s.hsDiff) ? s.hsDiff : s.diff;
+      if (egFilter !== "ALL" && String(s.eg) !== egFilter) return false;
+      if (diffFilter !== "ALL") {
+        if (diffFilter === "F") {
+          if (DIFF_VALUES[dispDiff] < 0.6) return false;
+        } else if (dispDiff !== diffFilter) {
+          return false;
+        }
+      }
+      if (keyword && !s.name.toLowerCase().includes(keyword) && !s.code.toLowerCase().includes(keyword)) return false;
+      return true;
+    });
+
+    if (jrLegend) jrLegend.hidden = !list.some(s => s.junior);
+    poolEl.innerHTML = list.map(s => {
+      const dispDiff = (ruleMode === "HS2026" && s.hsDiff) ? s.hsDiff : s.diff;
+      const hsTag = (ruleMode === "HS2026" && s.hsNote) ? `<span class="hs-badge">${s.hsNote}</span>` : "";
+      return `
+        <button class="skill-btn" onclick="addSkill('${s.id}')">
+          <div class="skill-meta">
+            <span class="diff-badge">${dispDiff}</span>
+            <span class="eg-badge">${s.code}</span>
+            <span class="skill-name">${jrMark(s)}${s.name} ${hsTag}</span>
+          </div>
+          <span class="add-icon">＋</span>
+        </button>
+      `;
+    }).join("");
+  }
+
+  function fmtD(x) {
+    // 跳馬2本平均は小数第3位まで（例: 5.300 → 5.3 / 5.25）
+    return (Math.round(x * 1000) / 1000).toFixed(Math.round(x * 100) % 10 === 0 ? 1 : (Math.round(x * 1000) % 10 === 0 ? 2 : 3));
+  }
+
+  function renderVault() {
+    const res = calculateVault();
+    document.getElementById("val-total").textContent = fmtD(res.total);
+    document.getElementById("val-dv").textContent = fmtD(res.dv);
+    document.getElementById("val-cr").textContent = "—";
+    document.getElementById("val-cv").textContent = "—";
+    document.getElementById("val-bonus").textContent = fmtD(res.bonus);
+    document.getElementById("vt-mode-single").classList.toggle("active", vtMode === "single");
+    document.getElementById("vt-mode-final").classList.toggle("active", vtMode === "final");
+    document.getElementById("vt-slot-1").style.display = vtMode === "final" ? "" : "none";
+    document.getElementById("vt-label-0").textContent = vtMode === "final" ? "1本目" : "跳越技";
+    [0, 1].forEach(i => {
+      const r = res.vaults[i];
+      const manual = vaults[i].code === "manual";
+      document.getElementById(`vt-manual-${i}`).style.display = manual ? "" : "none";
+      const el = document.getElementById(`vt-res-${i}`);
+      if (r.zero) {
+        el.textContent = "同一跳越技のため 0点";
+      } else if (r.d) {
+        el.textContent = `${r.code ? r.code + "（グループ" + r.group + "） " : (r.group ? "グループ" + r.group + " " : "")}価値点 ${r.d.toFixed(1)}${r.bonus ? ` ＋高校加点 ${r.bonus.toFixed(1)}` : ""} ＝ ${r.score.toFixed(1)}${(i === 1 && res.sameGroup) ? "（同グループ -2.00）" : ""}`;
+      } else {
+        el.textContent = "";
+      }
+    });
+    showMessages(res.alerts, res.infos);
+  }
+
+  function showMessages(alerts, infos) {
+    const alertBox = document.getElementById("alert-box");
+    alertBox.style.display = alerts.length ? "block" : "none";
+    alertBox.innerHTML = alerts.map(a => `⚠️ ${a}`).join("<br>");
+    const infoBox = document.getElementById("info-box");
+    infoBox.style.display = infos.length ? "block" : "none";
+    infoBox.innerHTML = infos.map(inf => `ℹ️ ${inf}`).join("<br>");
+  }
+
+  function calcAllApps() {
+    const out = {};
+    APPS.forEach(app => {
+      out[app] = app === "VT" ? calculateVault() : calculateDScore(app);
+    });
+    return out;
+  }
+
+  function renderSummary() {
+    const all = calcAllApps();
+    let sum = 0;
+    APPS.forEach(app => { sum += all[app].total; });
+    document.getElementById("sum-total").textContent = fmtD(sum);
+    document.querySelectorAll(".app-tab").forEach(btn => {
+      const r = all[btn.dataset.app];
+      const has = btn.dataset.app === "VT" ? r.total > 0 : r.items.length > 0;
+      btn.querySelector(".tab-d").textContent = has ? fmtD(r.total) : "—";
+    });
+    if (document.getElementById("sheet-overlay").classList.contains("open")) renderSheet(all);
+  }
+
+  function renderAll() {
+    saveState();
+    if (currentApp === "VT") {
+      renderVault();
+      renderSummary();
+      return;
+    }
+    const res = calculateDScore();
+
+    document.getElementById("val-total").textContent = res.total.toFixed(1);
+    document.getElementById("val-dv").textContent = res.dv.toFixed(1);
+    document.getElementById("val-cr").textContent = res.cr.toFixed(1);
+    document.getElementById("val-cv").textContent = res.cv.toFixed(1);
+    document.getElementById("val-bonus").textContent = res.bonus.toFixed(1);
+    document.getElementById("count-info").textContent = `採用: ${res.countedCount} / 8技 (各EG上限4)`;
+    document.getElementById("nd-info").textContent = res.nd > 0 ? `ND: -${res.nd.toFixed(1)}` : "";
+
+    for (let i = 1; i <= 4; i++) {
+      const box = document.getElementById(`eg-box-${i}`);
+      const sc = res.egScores[i];
+      let cls = "eg-item";
+      if (i === 4 && currentApp !== "FX") {
+        if (sc >= 0.4) cls += " full";
+        else if (sc > 0) cls += " partial";
+      } else {
+        if (sc === 0.5) cls += " full";
+        else if (sc > 0) cls += " partial";
+      }
+      box.className = cls;
+      const label = (i === 4 && currentApp !== "FX") ? "EG IV(終末)" : `EG ${["I","II","III","IV"][i-1]}`;
+      box.innerHTML = `${label}<br>${sc.toFixed(1)}`;
+    }
+
+    showMessages(res.alerts, res.infos);
+
+    const listEl = document.getElementById("routine-list");
+    if (res.items.length === 0) {
+      listEl.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:0.8rem;padding:16px 0;">下の難度表から技をタップして追加してください</div>`;
+    } else {
+      listEl.innerHTML = res.items.map((item, idx) => {
+        let cls = "routine-item ";
+        let statusHtml = "";
+        if (item.invalidReason) {
+          cls += "invalid";
+          statusHtml = `<span class="status-tag tag-invalid">${item.invalidReason}</span>`;
+        } else if (item.isCounted) {
+          cls += "counted";
+          statusHtml = `<span class="status-tag tag-counted">採用</span>`;
+          if (item.hsBonus > 0) {
+            statusHtml += `<span class="status-tag tag-bonus">高校+${item.hsBonus.toFixed(1)}</span>`;
+          }
+        } else {
+          cls += "excluded";
+          statusHtml = `<span class="status-tag tag-out">採用外</span>`;
+        }
+
+        const canConnect = (currentApp === "FX" || currentApp === "HB" || currentApp === "SR" || currentApp === "PB") && (idx < res.items.length - 1);
+        const connHtml = canConnect
+          ? `<div class="conn-toggle">
+               <button class="conn-btn ${item.connectedToNext ? "active" : ""}" onclick="toggleConnection(${idx})">
+                 ${item.connectedToNext ? "🔗 直接連続中" : "＋ 連続にする"}
+               </button>
+             </div>`
+          : "";
+
+        return `
+          <div class="${cls}">
+            <div class="skill-meta">
+              <span style="font-weight:700;color:var(--muted);width:16px;">${idx + 1}.</span>
+              <span class="diff-badge ${item.upgraded ? "upgraded" : ""}">${item.effDiff}</span>
+              <span class="eg-badge">${item.skill.code}</span>
+              <span class="skill-name">${jrMark(item.skill)}${item.skill.name}${statusHtml}</span>
+            </div>
+            <div class="item-actions">
+              <button class="move-btn" onclick="moveSkill(${idx}, -1)" title="上へ">▲</button>
+              <button class="move-btn" onclick="moveSkill(${idx}, 1)" title="下へ">▼</button>
+              <button class="del-btn" onclick="removeSkill(${idx})" title="削除">✕</button>
+            </div>
+          </div>
+          ${connHtml}
+        `;
+      }).join("");
+    }
+
+    renderSkillPool();
+    renderSummary();
+  }
+
+  // ===== 6種目一覧シート (A4 1枚) =====
+  function openSheet() {
+    document.getElementById("sheet-overlay").classList.add("open");
+    document.body.classList.add("sheet-open");
+    renderSheet(calcAllApps());
+    fitSheet();
+  }
+
+  function closeSheet() {
+    document.getElementById("sheet-overlay").classList.remove("open");
+    document.body.classList.remove("sheet-open");
+  }
+
+  function fitSheet() {
+    const sheet = document.getElementById("sheet");
+    const wrap = document.getElementById("sheet-scroll");
+    sheet.style.zoom = 1;
+    const scale = Math.min(1, (wrap.clientWidth - 16) / sheet.offsetWidth);
+    sheet.style.zoom = scale;
+  }
+  window.addEventListener("resize", () => {
+    if (document.getElementById("sheet-overlay").classList.contains("open")) fitSheet();
+  });
+  window.addEventListener("beforeprint", () => {
+    const ov = document.getElementById("sheet-overlay");
+    if (!ov.classList.contains("open")) renderSheet(calcAllApps());
+    document.getElementById("sheet").style.zoom = 1;
+  });
+  window.addEventListener("afterprint", () => {
+    if (document.getElementById("sheet-overlay").classList.contains("open")) fitSheet();
+  });
+
+  function sheetApparatusHtml(app, r) {
+    const name = APP_NAMES[app];
+    if (app === "VT") {
+      const rows = r.used.map((v, i) => `
+        <tr>
+          <td class="c-no">${r.mode === "final" ? i + 1 : 1}</td>
+          <td class="c-code">${v.code ? v.code : (v.group ? "G" + v.group : "")}</td>
+          <td class="c-name">${escapeHtml(v.name || (v.d ? "（技名未入力）" : ""))}${v.zero ? "<em>（同一技 0点）</em>" : ""}</td>
+          <td class="c-diff">${v.d ? v.d.toFixed(1) : ""}</td>
+          <td class="c-st">${v.bonus ? "+" + v.bonus.toFixed(1) : ""}${(i === 1 && r.sameGroup) ? " 減" : ""}</td>
+        </tr>`).join("");
+      const has = r.total > 0;
+      return `
+        <section class="ap ${has ? "" : "empty"}">
+          <div class="ap-head">
+            <span class="ap-name">${name}<small>${r.mode === "final" ? "種目別決勝(2本平均)" : "1本"}</small></span>
+            <span class="ap-d">D <b>${has ? fmtD(r.total) : "—"}</b></span>
+          </div>
+          <div class="ap-break">
+            <span>価値点 ${fmtD(r.dv)}</span><span>高校加点 ${fmtD(r.bonus)}</span>
+            ${r.nd ? `<span class="nd">ND -${r.nd.toFixed(1)}(2本目)</span>` : ""}
+          </div>
+          <table class="ap-table">
+            <thead><tr><th class="c-no">#</th><th class="c-code">番号</th><th class="c-name">跳越技</th><th class="c-diff">D</th><th class="c-st">加点</th></tr></thead>
+            <tbody>${rows || `<tr><td colspan="5" class="none">未入力</td></tr>`}</tbody>
+          </table>
+        </section>`;
+    }
+    const rows = r.items.map((it, idx) => {
+      let st, cls;
+      if (it.invalidReason) { st = "無効"; cls = "inv"; }
+      else if (it.isCounted) { st = "採用" + (it.hsBonus > 0 ? `+${it.hsBonus.toFixed(1)}` : ""); cls = "cnt"; }
+      else { st = "外"; cls = "out"; }
+      const conn = it.connectedToNext ? `<span class="conn">↓連</span>` : "";
+      return `
+        <tr class="${cls}">
+          <td class="c-no">${idx + 1}</td>
+          <td class="c-code">${escapeHtml(it.skill.code)}</td>
+          <td class="c-name">${it.skill.junior ? `<b class="jr-mark">●</b>` : ""}${escapeHtml(it.skill.name)}${it.invalidReason ? `<em>（${escapeHtml(it.invalidReason)}）</em>` : ""}</td>
+          <td class="c-diff ${it.upgraded ? "up" : ""}">${it.effDiff}</td>
+          <td class="c-st">${st}${conn}</td>
+        </tr>`;
+    }).join("");
+    const has = r.items.length > 0;
+    const eg = [1, 2, 3, 4].map(i => {
+      const lbl = ["I", "II", "III", "IV"][i - 1];
+      return `<span class="${r.egScores[i] > 0 ? "ok" : "ng"}">${lbl}:${r.egScores[i].toFixed(1)}</span>`;
+    }).join("");
+    return `
+      <section class="ap ${has ? "" : "empty"}">
+        <div class="ap-head">
+          <span class="ap-name">${name}<small>採用 ${r.countedCount}/8</small></span>
+          <span class="ap-d">D <b>${has ? r.total.toFixed(1) : "—"}</b></span>
+        </div>
+        <div class="ap-break">
+          <span>DV ${r.dv.toFixed(1)}</span><span>CR ${r.cr.toFixed(1)}</span><span>CV ${r.cv.toFixed(1)}</span>
+          <span>${ruleMode === "HS2026" ? "着地/高校" : "着地"} ${r.bonus.toFixed(1)}</span>
+          ${r.nd ? `<span class="nd">ND -${r.nd.toFixed(1)}</span>` : ""}
+          <span class="eg">EG ${eg}</span>
+        </div>
+        <table class="ap-table">
+          <thead><tr><th class="c-no">#</th><th class="c-code">番号</th><th class="c-name">技名</th><th class="c-diff">難</th><th class="c-st">判定</th></tr></thead>
+          <tbody>${rows || `<tr><td colspan="5" class="none">未入力</td></tr>`}</tbody>
+        </table>
+      </section>`;
+  }
+
+  function jrMark(s) {
+    return s.junior ? `<span class="jr-mark" title="FIGジュニアルールで禁止されている技">●</span>` : "";
+  }
+
+  function renderSheet(all) {
+    let sum = 0, ndSum = 0;
+    APPS.forEach(app => { sum += all[app].total; ndSum += all[app].nd || 0; });
+    const today = new Date();
+    document.getElementById("sheet").innerHTML = `
+      <div class="sh-head">
+        <div class="sh-title">
+          <h2>演技構成・Dスコア一覧</h2>
+          <div class="sh-meta">
+            <span>選手名: <b>${escapeHtml(athleteName) || "＿＿＿＿＿＿"}</b></span>
+            <span>大会名: <b>${escapeHtml(compName) || "＿＿＿＿＿＿"}</b></span>
+            <span>規則: ${ruleMode === "HS2026" ? "2026 高校男子適用規則" : "2025-2028 FIG採点規則"}</span>
+            <span>${today.getFullYear()}/${today.getMonth() + 1}/${today.getDate()}</span>
+          </div>
+        </div>
+        <div class="sh-total">
+          <span>6種目 D合計</span><b>${fmtD(sum)}</b>
+          ${ndSum ? `<small>ND合計 -${fmtD(ndSum)}</small>` : ""}
+        </div>
+      </div>
+      <div class="sh-grid">
+        ${APPS.map(app => sheetApparatusHtml(app, all[app])).join("")}
+      </div>
+      <div class="sh-foot">
+        <span>採用=Dスコアに算入 / 外=採用外 / 無効=繰り返し等で無効 / ↓連=次の技へ直接連続 / 難度のオレンジ=格上げ${APPS.some(a => (all[a] && all[a].items || []).some(it => it.skill.junior)) ? " / <b class=\"jr-mark\">●</b>=FIGジュニア禁止技" : ""}</span>
+        <span>Gym D-Score Calc ・ 鯖江高校体操部作成</span>
+      </div>`;
+    shrinkOverflowingCards();
+  }
+
+  // 技数が多く枠からはみ出す種目は文字を自動縮小
+  function shrinkOverflowingCards() {
+    document.querySelectorAll("#sheet .ap").forEach(card => {
+      const table = card.querySelector(".ap-table");
+      let size = 7;
+      table.style.fontSize = "";
+      while (card.scrollHeight > card.clientHeight + 1 && size > 4.6) {
+        size -= 0.3;
+        table.style.fontSize = size + "pt";
+        table.querySelectorAll("td, th").forEach(td => { td.style.paddingTop = td.style.paddingBottom = "0.1mm"; });
+      }
+    });
+  }
+
+  buildVaultOptions();
+  loadState();
+  renderProfiles();
+  syncInputs();
+  document.getElementById("btn-fig").classList.toggle("active", ruleMode === "FIG");
+  document.getElementById("btn-hs").classList.toggle("active", ruleMode === "HS2026");
+  document.getElementById("label-bonus").textContent = ruleMode === "HS2026" ? "着地+高校加点" : "着地止め";
+  selectApparatus(currentApp);
+</script>
+</body>
+</html>
