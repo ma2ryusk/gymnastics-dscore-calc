@@ -1343,7 +1343,10 @@
       { id: "PH_2_44", code: "II-44", name: "シュテクリB(DSB)", diff: "B", eg: 2, boxId: "PH_2_44", tags: [] },
       { id: "PH_2_51", code: "II-51", name: "(開脚)旋回倒立ひねり、下ろして(開脚)旋回(ティッペルト)", diff: "C", eg: 2, boxId: "PH_2_51", tags: ["ph_hdst"] },
       { id: "PH_2_52", code: "II-52", name: "開脚背面とび横移動倒立経過、下ろして(開脚)旋回", diff: "D", eg: 2, boxId: "PH_2_52", tags: ["ph_hdst"] },
-      { id: "PH_2_54", code: "II-54", name: "下向き逆移動(DSAor一把手上旋回)倒立3/3部分移動1回ひねり、下ろして開脚旋回(ブスナリ)", diff: "F", eg: 2, boxId: "PH_2_54", tags: ["ph_hdst"] },
+      { id: "PH_2_BUSN_E", code: "II-54(E)", name: "Eブスナリ", diff: "E", eg: 2, boxId: "PH_2_54", tags: ["ph_hdst"] },
+      { id: "PH_2_54", code: "II-54", name: "下向き逆移動(DSAor一把手上旋回)倒立3/3部分移動1回ひねり、下ろして開脚旋回(ブスナリ)／Fブスナリ", diff: "F", eg: 2, boxId: "PH_2_54", tags: ["ph_hdst"] },
+      { id: "PH_2_BUSN_G", code: "II-54(G)", name: "Gブスナリ", diff: "G", eg: 2, boxId: "PH_2_54", tags: ["ph_hdst"] },
+      { id: "PH_2_BUSN_H", code: "II-54(H)", name: "Hブスナリ", diff: "H", eg: 2, boxId: "PH_2_54", tags: ["ph_hdst"] },
       { id: "PH_2_55", code: "II-55", name: "上向き転向", diff: "A", eg: 2, boxId: "PH_2_55", tags: [] },
       { id: "PH_2_56", code: "II-56", name: "一腕上上向き270°転向(縦向き〜横向き)", diff: "B", eg: 2, boxId: "PH_2_56", tags: [] },
       { id: "PH_2_57", code: "II-57", name: "一腕上上向き270°転向(横向き〜縦向き)(ベルトンチェリ)", diff: "C", eg: 2, boxId: "PH_2_57", tags: [] },
@@ -1381,10 +1384,9 @@
       { id: "PH_2_COMB_BF", code: "II-Comb(F・ベ)", name: "ベルトンチェリ/ダフチャン始まりのコンバイン (+一把手上縦向き旋回 or シュテクリB + R360°/540°)", diff: "F", eg: 2, boxId: "PH_2_COMB", tags: ["combine"] },
       { id: "PH_2_COMB_BG", code: "II-Comb(G・ベ)", name: "ベルトンチェリ/ダフチャン始まりのコンバイン (+一把手上縦向き旋回 or シュテクリB + R720°/900°)", diff: "G", eg: 2, boxId: "PH_2_COMB", tags: ["combine"] },
       { id: "PH_2_COMB_BH", code: "II-Comb(H・ベ)", name: "ベルトンチェリ/ダフチャン始まりのコンバイン (+一把手上縦向き旋回 or シュテクリB + R1080°)", diff: "H", eg: 2, boxId: "PH_2_COMB", tags: ["combine"] },
-      { id: "PH_2_FLOP_D", code: "II-Flop(D)", name: "D難度フロップ (DSB+DSB+DSA 等)", diff: "D", eg: 2, boxId: "PH_2_FLOP", tags: ["flop"] },
-      { id: "PH_2_FLOP_E", code: "II-Flop(E)", name: "E難度フロップ (一把手旋回+DSB+DSB+DSA 等)", diff: "E", eg: 2, boxId: "PH_2_FLOP", tags: ["flop"] },
-      { id: "PH_2_FLOP_BE", code: "II-Flop(E・ベ)", name: "ベルトンチェリ/ダフチャン始まりのフロップ (3技)", diff: "E", eg: 2, boxId: "PH_2_FLOP", tags: ["flop"] },
-      { id: "PH_2_FLOP_BF", code: "II-Flop(F・ベ)", name: "ベルトンチェリ/ダフチャン始まりのフロップ (4技)", diff: "F", eg: 2, boxId: "PH_2_FLOP", tags: ["flop"] },
+      { id: "PH_2_FLOP_D", code: "II-Flop(D)", name: "Dフロップ", diff: "D", eg: 2, boxId: "PH_2_FLOP", tags: ["flop"] },
+      { id: "PH_2_FLOP_E", code: "II-Flop(E)", name: "Eフロップ", diff: "E", eg: 2, boxId: "PH_2_FLOP", tags: ["flop"] },
+      { id: "PH_2_FLOP_F", code: "II-Flop(F)", name: "Fフロップ", diff: "F", eg: 2, boxId: "PH_2_FLOP", tags: ["flop"] },
       // EG III: 旋回移動・転向移動技
       { id: "PH_3_1", code: "III-1", name: "横移動(1/3部分)*1/4転向を伴っても", diff: "A", eg: 3, boxId: "PH_3_1", tags: [] },
       { id: "PH_3_2", code: "III-2", name: "横移動(3/3:馬端-把手-把手-馬端)", diff: "B", eg: 3, boxId: "PH_3_2", tags: [] },
@@ -1948,6 +1950,8 @@
   const SKILL_ID_REMAP_V3 = {"FX_1_5": "FX_1_3", "FX_1_10": "FX_1_9", "FX_1_11": "FX_1_10", "FX_3_15": "FX_3_16", "FX_3_16": "FX_3_6", "PH_2_70": "PH_2_71", "SR_2_96": "SR_2_95", "SR_2_136": "SR_2_137"};
   // 情報33号: ゆか III-30 と III-60 の技番号入れ替え
   const SKILL_ID_REMAP_V4 = {"FX_3_30": "FX_3_60", "FX_3_60": "FX_3_30"};
+  // 統合して無くなった技IDの置き換え先（常に適用）
+  const SKILL_ID_ALIAS = {"PH_2_FLOP_BE": "PH_2_FLOP_E", "PH_2_FLOP_BF": "PH_2_FLOP_F"};
 
 
 
@@ -2102,6 +2106,7 @@
         let id = r && r.id;
         if (ver < 3 && id && Object.prototype.hasOwnProperty.call(SKILL_ID_REMAP_V3, id)) id = SKILL_ID_REMAP_V3[id];
         if (ver < 4 && id && Object.prototype.hasOwnProperty.call(SKILL_ID_REMAP_V4, id)) id = SKILL_ID_REMAP_V4[id];
+        if (id && Object.prototype.hasOwnProperty.call(SKILL_ID_ALIAS, id)) id = SKILL_ID_ALIAS[id];
         const skill = id ? SKILL_MASTER[k].find(sk => sk.id === id) : null;
         return skill ? { uid: Date.now() + Math.random(), skill, connectedToNext: !!r.c } : null;
       }).filter(Boolean);
