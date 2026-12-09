@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Gym D-Score Calc | 2025FIG・2026高校男子対応</title>
+  <title>GymD-Calc | 体操Dスコア計算（2025FIG・2026高校男子対応）</title>
+  <meta name="theme-color" content="#0f2342" />
+  <meta name="apple-mobile-web-app-title" content="GymD-Calc" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <style>
     :root {
       --navy: #0f2342;
@@ -51,9 +57,33 @@
       gap: 6px;
     }
 
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .app-icon {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22);
+    }
+
     .title-area {
       display: flex;
       flex-direction: column;
+      white-space: nowrap;
+    }
+
+    /* 幅の狭いスマホ（320px前後）でアプリ名が折り返さないように */
+    @media (max-width: 359px) {
+      header { padding-left: 10px; padding-right: 10px; }
+      .brand { gap: 6px; }
+      .app-icon { width: 28px; height: 28px; border-radius: 7px; }
+      .rule-btn { padding: 4px 6px; }
     }
 
     .header-top h1 {
@@ -854,6 +884,7 @@
       }
 
       .header-top h1 { font-size: 1.1rem; }
+      .app-icon { width: 40px; height: 40px; border-radius: 9px; }
       .club-credit { font-size: 0.68rem; }
       .rule-btn { font-size: 0.78rem; padding: 6px 10px; }
 
@@ -953,9 +984,20 @@
 
 <header>
   <div class="header-top">
+    <div class="brand">
+    <svg class="app-icon" viewBox="0 0 512 512" aria-hidden="true">
+      <rect width="512" height="512" rx="112" fill="#0f2342"/>
+      <rect x="104" y="52" width="304" height="408" rx="48" fill="#fff"/>
+      <rect x="136" y="84" width="240" height="168" rx="24" fill="#ea580c"/>
+      <path fill="#fff" fill-rule="evenodd" d="M206 108H250A56 60 0 0 1 250 228H206Z M232 132H248A32 36 0 0 1 248 204H232Z"/>
+      <g fill="#0f2342"><rect x="136" y="284" width="64" height="64" rx="14"/><rect x="224" y="284" width="64" height="64" rx="14"/><rect x="312" y="284" width="64" height="64" rx="14"/><rect x="136" y="372" width="64" height="64" rx="14"/><rect x="224" y="372" width="64" height="64" rx="14"/></g>
+      <rect x="312" y="372" width="64" height="64" rx="14" fill="#ea580c"/>
+      <g fill="#fff"><rect x="328" y="392" width="32" height="8" rx="4"/><rect x="328" y="408" width="32" height="8" rx="4"/></g>
+    </svg>
     <div class="title-area">
-      <h1>Gym D-Score Calc</h1>
+      <h1>GymD-Calc</h1>
       <span class="club-credit">鯖江高校体操部作成</span>
+    </div>
     </div>
     <div class="rule-switch">
       <button class="rule-btn active" id="btn-fig" onclick="setRuleMode('FIG')">FIG 2025</button>
@@ -2376,6 +2418,12 @@
     items.forEach((item) => {
       const s = item.skill;
 
+      // 高校規則でのみ認められる技は、FIG規則では採点対象外
+      if (s.hsOnly && ruleMode !== "HS2026") {
+        item.invalidReason = "高校規則のみの技(FIG規則では無効)";
+        return;
+      }
+
       // 基本の同一番号・同一枠重複チェック
       if (ruleMode === "HS2026" && app === "PH" && (s.tags.includes("hs_scissor_1") || s.tags.includes("hs_scissor_25"))) {
         if (seenBoxes.has(s.id)) {
@@ -2669,6 +2717,7 @@
         hsExtraBonus += b;
       });
 
+      // 高校男子2026: 鉄棒の組合せ加点は2倍（CV欄に1回分、高校加点欄にもう1回分を計上）※規則どおり
       if (app === "HB" && rawCv > 0) {
         hsExtraBonus += rawCv;
       }
@@ -3050,7 +3099,7 @@
       </div>
       <div class="sh-foot">
         <span>採用=Dスコアに算入 / 外=採用外 / 無効=繰り返し等で無効 / ↓連=次の技へ直接連続 / 難度のオレンジ=格上げ${APPS.some(a => (all[a] && all[a].items || []).some(it => it.skill.junior)) ? " / <b class=\"jr-mark\">●</b>=FIGジュニア禁止技" : ""}</span>
-        <span>Gym D-Score Calc ・ 鯖江高校体操部作成</span>
+        <span>GymD-Calc ・ 鯖江高校体操部作成</span>
       </div>`;
     shrinkOverflowingCards();
   }
