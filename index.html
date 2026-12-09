@@ -468,6 +468,12 @@
       cursor: pointer;
     }
 
+    .move-btn:disabled {
+      opacity: 0.25;
+      cursor: default;
+      pointer-events: none;
+    }
+
     .alert-box {
       font-size: 0.76rem;
       color: var(--red);
@@ -2039,6 +2045,7 @@
       if (list.length) list[list.length - 1].connectedToNext = false;
       routines[k].length = 0;
       routines[k].push(...list);
+      arrangeEndSkill(k, routines[k]);
     });
     return true;
   }
@@ -2220,6 +2227,26 @@
     renderAll();
   }
 
+  // ゆか・跳馬以外では、グループIV（終末技）は1技だけにして、常に構成の一番下に置く。
+  // 終末技が2つ以上あるときは、リストで後ろにあるもの（新しく追加したもの）を残す。
+  // 並べ替えで「次の技」が変わった技は、直接連続の指定を解除する。
+  function isEndSkill(app, skill) {
+    return app !== "FX" && app !== "VT" && skill.eg === 4;
+  }
+
+  function arrangeEndSkill(app, rt) {
+    if (app === "FX" || app === "VT" || rt.length < 2) return;
+    const nextUid = new Map(rt.map((r, i) => [r, rt[i + 1] ? rt[i + 1].uid : null]));
+    const ends = rt.filter(r => isEndSkill(app, r.skill));
+    const sorted = [...rt.filter(r => !isEndSkill(app, r.skill)), ...ends.slice(-1)];
+    sorted.forEach((r, i) => {
+      const nu = sorted[i + 1] ? sorted[i + 1].uid : null;
+      if (nu !== nextUid.get(r)) r.connectedToNext = false;
+    });
+    rt.length = 0;
+    rt.push(...sorted);
+  }
+
   function addSkill(skillId) {
     const skill = SKILL_MASTER[currentApp].find(s => s.id === skillId);
     if (!skill) return;
@@ -2228,6 +2255,7 @@
       skill,
       connectedToNext: false
     });
+    arrangeEndSkill(currentApp, routine);
     renderAll();
   }
 
@@ -2240,6 +2268,7 @@
   function moveSkill(index, dir) {
     const target = index + dir;
     if (target < 0 || target >= routine.length) return;
+    if (isEndSkill(currentApp, routine[index].skill) !== isEndSkill(currentApp, routine[target].skill)) return;
     const temp = routine[index];
     routine[index] = routine[target];
     routine[target] = temp;
@@ -2939,6 +2968,9 @@
           statusHtml = `<span class="status-tag tag-out">採用外</span>`;
         }
 
+        const isEnd = isEndSkill(currentApp, item.skill);
+        const canUp = idx > 0 && isEndSkill(currentApp, res.items[idx - 1].skill) === isEnd;
+        const canDown = idx < res.items.length - 1 && isEndSkill(currentApp, res.items[idx + 1].skill) === isEnd;
         const canConnect = (currentApp === "FX" || currentApp === "HB" || currentApp === "SR" || currentApp === "PB") && (idx < res.items.length - 1);
         const connHtml = canConnect
           ? `<div class="conn-toggle">
@@ -2957,8 +2989,8 @@
               <span class="skill-name">${jrMark(item.skill)}${item.skill.name}${statusHtml}</span>
             </div>
             <div class="item-actions">
-              <button class="move-btn" onclick="moveSkill(${idx}, -1)" title="上へ">▲</button>
-              <button class="move-btn" onclick="moveSkill(${idx}, 1)" title="下へ">▼</button>
+              <button class="move-btn" onclick="moveSkill(${idx}, -1)" title="上へ" ${canUp ? "" : "disabled"}>▲</button>
+              <button class="move-btn" onclick="moveSkill(${idx}, 1)" title="下へ" ${canDown ? "" : "disabled"}>▼</button>
               <button class="del-btn" onclick="removeSkill(${idx})" title="削除">✕</button>
             </div>
           </div>
